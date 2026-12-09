@@ -45,3 +45,52 @@ export function inrInWords(n: number): string {
   if (rest) parts.push(three(rest));
   return `${parts.join(" ")} Rupees Only`;
 }
+
+/**
+ * Roughly how big each ad prints, in mm (full pages include the 3 mm bleed).
+ * Used to check artwork resolution.
+ */
+export const AD_SLOT_MM: Record<Slot, { w: number; h: number }> = {
+  back_cover: { w: 216, h: 303 },
+  inside_front_cover: { w: 216, h: 303 },
+  inside_back_cover: { w: 216, h: 303 },
+  full: { w: 216, h: 303 },
+  half: { w: 182, h: 128 },
+  quarter: { w: 88, h: 128 },
+};
+
+/** Print resolution of artwork in its slot (dots per inch across the width). */
+export const artworkDpi = (slot: Slot, widthPx: number | null) => (widthPx ? Math.round(widthPx / (AD_SLOT_MM[slot].w / 25.4)) : null);
+
+/** Premium slots sold once per issue. */
+export const PREMIUM_SLOTS: Slot[] = ["back_cover", "inside_front_cover", "inside_back_cover"];
+
+export const PIPELINE = [
+  { key: "lead", label: "Leads", help: "Asked about an ad, or we reached out" },
+  { key: "reserved", label: "Slot reserved", help: "Confirmed, waiting for artwork" },
+  { key: "artwork", label: "Artwork & checks", help: "Artwork in; check it and send a proof" },
+  { key: "proof", label: "Proof sent", help: "Waiting for the advertiser to approve, or approved and unpaid" },
+  { key: "paid", label: "Paid & ready", help: "Approved and paid" },
+] as const;
+export type PipelineStage = (typeof PIPELINE)[number]["key"];
+
+type StageInput = { status: BookingStatus; proofSentAt: Date | null; proofDecision: string | null };
+
+/** Which pipeline column a booking sits in. Cancelled bookings are in none. */
+export function bookingStage(b: StageInput): PipelineStage | null {
+  switch (b.status) {
+    case "lead":
+    case "contacted":
+      return "lead";
+    case "confirmed":
+      return "reserved";
+    case "artwork_received":
+      return b.proofSentAt && b.proofDecision !== "changes" ? "proof" : "artwork";
+    case "artwork_approved":
+      return "proof";
+    case "paid":
+      return "paid";
+    default:
+      return null;
+  }
+}

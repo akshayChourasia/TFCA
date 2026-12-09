@@ -70,6 +70,7 @@ export function NewBookingForm({
   const [adv, setAdv] = useState(advertisers[0]?.id ?? "");
   const [slot, setSlot] = useState<Slot>("full");
   const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   if (advertisers.length === 0) {
     return (
       <p className="mt-2 text-sm">
@@ -97,11 +98,21 @@ export function NewBookingForm({
       </label>
       <button
         disabled={pending || !adv}
-        onClick={() => start(() => createBooking(issueId, adv, slot))}
+        onClick={() =>
+          start(async () => {
+            setError(null);
+            try {
+              await createBooking(issueId, adv, slot);
+            } catch (e) {
+              setError((e as Error).message);
+            }
+          })
+        }
         className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50"
       >
         {pending ? "Booking…" : "Book ad"}
       </button>
+      {error && <span className="text-rose-700">{error}</span>}
       <span className="text-neutral-500">Price comes from the rate card and can be changed per booking.</span>
     </div>
   );

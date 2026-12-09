@@ -10,6 +10,8 @@ import { can, type Permission } from "@/lib/roles";
 import { TEMPLATES, templateByKey } from "@/templates";
 import { assertEditable } from "@/lib/issue-state";
 import { FILLERS } from "@/lib/flatplan";
+import { boxSchema } from "@/lib/box-schema";
+import { logActivity, pageSnapshot } from "@/lib/activity";
 
 const { issues, pages } = schema;
 
@@ -24,6 +26,11 @@ async function ownedPage(pageId: string, permission: Permission) {
   assertEditable(issue);
   return { org, page, user };
 }
+
+const pageLabel = (p: { templateKey: string; data: Record<string, unknown>; position: number }) => {
+  const tpl = templateByKey(p.templateKey);
+  return `Page ${p.position + 1} (${tpl.titleOf({ ...tpl.defaults, ...p.data })})`;
+};
 
 /** Rewrites positions 0..n-1 in the current order. */
 async function renumber(issueId: string) {
@@ -61,7 +68,8 @@ export async function createIssue(formData: FormData) {
 }
 
 export async function addPage(issueId: string, templateKey: string, afterPosition: number | null) {
-  const org = (await requirePermission("issues.manage")).org;
+  const user = await requirePermission("issues.manage");
+  const org = user.org;
   if (!TEMPLATES.some((t) => t.key === templateKey)) throw new Error("Unknown template");
   const issue = await db.query.issues.findFirst({ where: and(eq(issues.id, issueId), eq(issues.orgId, org.id)) });
   if (!issue) throw new Error("Issue not found");
@@ -85,12 +93,13 @@ export async function addPage(issueId: string, templateKey: string, afterPositio
     .insert(pages)
     .values({ orgId: org.id, issueId, position, templateKey, data: {}, status: "draft" })
     .returning();
+  await logActivity(user, { kind: "page.add", summary: `Added a ${templateByKey(templateKey).name} page at page ${position + 1}`, entityType: "page", entityId: page.id, issueId });
   revalidatePath(`/issues/${issueId}`);
   return page.id;
 }
 
 export async function movePage(pageId: string, direction: -1 | 1) {
-  const { page } = await ownedPage(pageId, "issues.manage");
+  const { page, user } = await ownedPage(pageId, "issues.manage");
   const neighbour = await db.query.pages.findFirst({
     where: and(eq(pages.issueId, page.issueId), eq(pages.position, page.position + direction)),
   });
@@ -99,12 +108,14 @@ export async function movePage(pageId: string, direction: -1 | 1) {
     await tx.update(pages).set({ position: neighbour.position }).where(eq(pages.id, page.id));
     await tx.update(pages).set({ position: page.position }).where(eq(pages.id, neighbour.id));
   });
+  await logActivity(user, { kind: "page.move", summary: `${pageLabel(page)} moved to page ${neighbour.position + 1}`, entityType: "page", entityId: page.id, issueId: page.issueId });
   revalidatePath(`/issues/${page.issueId}`);
 }
 
 export async function deletePage(pageId: string) {
-  const { page } = await ownedPage(pageId, "issues.manage");
+  const { page, user } = await ownedPage(pageId, "issues.manage");
   await db.delete(pages).where(eq(pages.id, page.id));
+  await logActivity(user, { kind: "page.delete", summary: `${pageLabel(page)} deleted`, entityType: "page", entityId: page.id, issueId: page.issueId, snapshot: pageSnapshot(page) });
   await renumber(page.issueId);
   revalidatePath(`/issues/${page.issueId}`);
 }
@@ -132,6 +143,7 @@ export async function savePage(pageId: string, input: z.infer<typeof saveSchema>
     // A locked page keeps its content; only its status can change (to unlock it).
     if (!statusChanged) throw new Error("Page is locked. Unlock it to edit.");
     await db.update(pages).set({ status: parsed.status, updatedAt: new Date() }).where(eq(pages.id, page.id));
+    await logActivity(user, { kind: "page.status", summary: `${pageLabel(page)} unlocked (now ${parsed.status})`, entityType: "page", entityId: page.id, issueId: page.issueId });
     revalidatePath(`/issues/${page.issueId}`);
     revalidatePath(`/issues/${page.issueId}/pages/${page.id}`);
     return;
@@ -147,63 +159,54 @@ export async function savePage(pageId: string, input: z.infer<typeof saveSchema>
       updatedAt: new Date(),
     })
     .where(eq(pages.id, page.id));
+  const contentChanged =
+    JSON.stringify(parsed.data) !== JSON.stringify(page.data) || parsed.section !== page.section || parsed.templateKey !== page.templateKey;
+  if (contentChanged)
+    await logActivity(user, { kind: "page.edit", summary: `${pageLabel({ ...page, ...parsed })} edited`, entityType: "page", entityId: page.id, issueId: page.issueId, snapshot: pageSnapshot(page), merge: true });
+  if (statusChanged)
+    await logActivity(user, { kind: "page.status", summary: `${pageLabel({ ...page, ...parsed })} marked ${parsed.status}`, entityType: "page", entityId: page.id, issueId: page.issueId });
   revalidatePath(`/issues/${page.issueId}`);
   revalidatePath(`/issues/${page.issueId}/pages/${page.id}`);
 }
 
 // ---------- Free mode ----------
 
-const boxSchema = z.object({
-  id: z.string().min(1).max(64),
-  kind: z.enum(["text", "image", "shape"]),
-  x: z.number().min(-20).max(240),
-  y: z.number().min(-20).max(320),
-  w: z.number().min(1).max(260),
-  h: z.number().min(1).max(340),
-  rotate: z.number().min(-180).max(180).optional(),
-  z: z.number().int().min(-100).max(1000).optional(),
-  text: z.string().max(20000).optional(),
-  fontSize: z.number().min(4).max(200).optional(),
-  font: z.enum(["body", "heading"]).optional(),
-  bold: z.boolean().optional(),
-  color: z.string().max(32).optional(),
-  align: z.enum(["left", "center", "right"]).optional(),
-  src: z.string().max(2000).optional(),
-  fill: z.string().max(32).optional(),
-  radius: z.number().min(0).max(100).optional(),
-});
+
 
 /** Switches a page to free drag-and-drop editing. */
 export async function unlockPage(pageId: string, base: "template" | "blank") {
-  const { page } = await ownedPage(pageId, "pages.edit");
+  const { page, user } = await ownedPage(pageId, "pages.edit");
   if (page.status === "locked") throw new Error("Page is locked.");
   await db
     .update(pages)
     .set({ mode: "free", boxes: page.boxes ?? [], data: { ...page.data, __freeBase: base }, updatedAt: new Date() })
     .where(eq(pages.id, page.id));
+  await logActivity(user, { kind: "page.layout", summary: `${pageLabel(page)} switched to free layout`, entityType: "page", entityId: page.id, issueId: page.issueId, snapshot: pageSnapshot(page) });
   revalidatePath(`/issues/${page.issueId}`);
   revalidatePath(`/issues/${page.issueId}/pages/${page.id}`);
 }
 
 /** Back to the plain template: free-mode boxes are removed. */
 export async function resetToTemplate(pageId: string) {
-  const { page } = await ownedPage(pageId, "pages.edit");
+  const { page, user } = await ownedPage(pageId, "pages.edit");
   if (page.status === "locked") throw new Error("Page is locked.");
   const { __freeBase: _ignored, ...data } = page.data;
   void _ignored;
   await db.update(pages).set({ mode: "template", boxes: null, data, updatedAt: new Date() }).where(eq(pages.id, page.id));
+  await logActivity(user, { kind: "page.layout", summary: `${pageLabel(page)} reset to its template`, entityType: "page", entityId: page.id, issueId: page.issueId, snapshot: pageSnapshot(page) });
   revalidatePath(`/issues/${page.issueId}`);
   revalidatePath(`/issues/${page.issueId}/pages/${page.id}`);
 }
 
 export async function saveFreeBoxes(pageId: string, boxes: unknown, base: "template" | "blank") {
-  const { page } = await ownedPage(pageId, "pages.edit");
+  const { page, user } = await ownedPage(pageId, "pages.edit");
   if (page.status === "locked") throw new Error("Page is locked.");
   const parsed = z.array(boxSchema).max(200).parse(boxes);
   await db
     .update(pages)
     .set({ boxes: parsed, data: { ...page.data, __freeBase: base }, updatedAt: new Date() })
     .where(eq(pages.id, page.id));
+  await logActivity(user, { kind: "page.layout", summary: `${pageLabel(page)} layout edited`, entityType: "page", entityId: page.id, issueId: page.issueId, snapshot: pageSnapshot(page), merge: true });
   revalidatePath(`/issues/${page.issueId}`);
   revalidatePath(`/issues/${page.issueId}/pages/${page.id}`);
 }
@@ -245,12 +248,13 @@ export async function addBlankPages(issueId: string, count: number) {
 
 /** Turns a page into one of the ready-made filler pages. */
 export async function fillPage(pageId: string, fillerKey: string) {
-  const { page } = await ownedPage(pageId, "issues.manage");
+  const { page, user } = await ownedPage(pageId, "issues.manage");
   const f = FILLERS.find((x) => x.key === fillerKey);
   if (!f) throw new Error("Unknown filler");
   await db
     .update(pages)
     .set({ templateKey: f.templateKey, section: f.section, data: f.data, mode: "template", boxes: null, status: "draft", updatedAt: new Date() })
     .where(eq(pages.id, page.id));
+  await logActivity(user, { kind: "page.edit", summary: `Page ${page.position + 1} filled with “${f.name}”`, entityType: "page", entityId: page.id, issueId: page.issueId, snapshot: pageSnapshot(page) });
   revalidatePath(`/issues/${page.issueId}`);
 }

@@ -35,7 +35,10 @@ export const directory: TemplateDef = {
             {rows.map((r, i) => (
               <tr key={i}>
                 <td>{from + i}</td>
-                <td>{r.name}</td>
+                <td>
+                  {r.name}
+                  {r.nameHi && <span className="tpl-directory-hi"> · {r.nameHi}</span>}
+                </td>
                 <td>{r.unit}</td>
                 <td>{r.phone}</td>
               </tr>

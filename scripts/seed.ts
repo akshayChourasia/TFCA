@@ -45,6 +45,11 @@ async function main() {
       shortName: "TFCA",
       brand: defaultBrand,
       billing: { address: "Treasure Fantasy, Indore, Madhya Pradesh", phone: "9000000001", upiId: "tfca@upi" },
+      houseStyle: [
+        { id: "r1", find: "ट्रेज़र", replace: "ट्रेजर", note: "Township name is written without nukta" },
+        { id: "r2", find: "फैमिलीज", replace: "परिवार", note: "Use the Hindi word" },
+        { id: "r3", find: "आरडब्ल्यूए", replace: "TFCA", note: "Call the association by its name" },
+      ],
     })
     .returning();
 
@@ -68,16 +73,27 @@ async function main() {
     { orgId: org.id, name: "प्रूफ़रीडर", phone: "9000000005", role: "proofreader", creditTitle: "Proof Reading & Grammar" },
   ]);
 
-  const firstNames = ["अमित", "सुनीता", "राजेश", "प्रिया", "विकास", "नेहा", "संजय", "कविता", "आलोक", "मीना", "दीपक", "रश्मि"];
-  const lastNames = ["शर्मा", "पाटीदार", "जैन", "तिवारी", "चौहान", "सोलंकी"];
+  const firstNames: [string, string][] = [["Amit", "अमित"], ["Sunita", "सुनीता"], ["Rajesh", "राजेश"], ["Priya", "प्रिया"], ["Vikas", "विकास"], ["Neha", "नेहा"], ["Sanjay", "संजय"], ["Kavita", "कविता"], ["Alok", "आलोक"], ["Meena", "मीना"], ["Deepak", "दीपक"], ["Rashmi", "रश्मि"]];
+  const lastNames: [string, string][] = [["Sharma", "शर्मा"], ["Patidar", "पाटीदार"], ["Jain", "जैन"], ["Tiwari", "तिवारी"], ["Chouhan", "चौहान"], ["Solanki", "सोलंकी"]];
+  const seededAt = new Date("2026-11-01T10:00:00+05:30");
   await db.insert(schema.members).values(
-    Array.from({ length: 48 }, (_, i) => ({
-      orgId: org.id,
-      name: `${firstNames[i % firstNames.length]} ${lastNames[i % lastNames.length]}`,
-      unit: `${String.fromCharCode(65 + (i % 6))}-${101 + i}`,
-      phone: `90000${String(10000 + i).padStart(5, "0")}`,
-      showInDirectory: i % 7 !== 0,
-    })),
+    Array.from({ length: 48 }, (_, i) => {
+      const [fe, fh] = firstNames[i % firstNames.length];
+      const [le, lh] = lastNames[i % lastNames.length];
+      return {
+        orgId: org.id,
+        name: `${fe} ${le}`,
+        nameHi: `${fh} ${lh}`,
+        unit: `${String.fromCharCode(65 + (i % 6))}-${101 + i}`,
+        sector: `Sector ${(i % 3) + 1}`,
+        household: i % 4 === 0 ? "Spouse and 2 children" : null,
+        // A few households without a mobile on file.
+        phone: i % 11 === 5 ? null : `90000${String(10000 + i).padStart(5, "0")}`,
+        showInDirectory: i % 7 !== 0,
+        consentAt: seededAt,
+        consentSource: "import" as const,
+      };
+    }),
   );
 
   const [issue] = await db
@@ -150,22 +166,33 @@ async function main() {
     { orgId: org.id, issueId: issue.id, slot: "half", priceInr: 6000 },
     { orgId: org.id, issueId: issue.id, slot: "quarter", priceInr: 3500 },
   ]);
+  await db.update(schema.issues).set({ adTargetInr: 50000 }).where(eq(schema.issues.id, issue.id));
   await db.insert(schema.adBookings).values([
     { orgId: org.id, issueId: issue.id, advertiserId: advs[0].id, slot: "full", priceInr: 10000, status: "confirmed" },
-    { orgId: org.id, issueId: issue.id, advertiserId: advs[1].id, slot: "half", priceInr: 6000, status: "lead" },
+    { orgId: org.id, issueId: issue.id, advertiserId: advs[1].id, slot: "half", priceInr: 6000, status: "lead", followUpOn: "2026-01-15", notes: "Call after the festival" },
+  ]);
+
+  // Last year's edition (archived, no pages) so renewals have something to show.
+  const [lastYear] = await db
+    .insert(schema.issues)
+    .values({ orgId: org.id, title: "Treasure Ki Abhivyakti", year: 2026, editionLabel: "प्रथम संस्करण", status: "published", archivedAt: new Date("2026-03-31T00:00:00Z") })
+    .returning();
+  await db.insert(schema.adBookings).values([
+    { orgId: org.id, issueId: lastYear.id, advertiserId: advs[0].id, slot: "full", priceInr: 9000, status: "paid" },
+    { orgId: org.id, issueId: lastYear.id, advertiserId: advs[2].id, slot: "quarter", priceInr: 3000, status: "paid" },
   ]);
 
 
   // Sample resident submissions (made-up names, no real resident data).
   const subs = [
-    { title: "पहली होली ट्रेज़र में", authorName: "नमूना निवासी", unit: "A-101", category: "memory", language: "hi", source: "form" as const, originalBody: "हमारी पहली होली इस कॉलोनी में बहुत यादगार थी। सभी ने मिलकर रंग खेले और शाम को भजन संध्या हुई।", consent: true },
+    { title: "पहली होली ट्रेज़र में", authorName: "नमूना निवासी", unit: "A-101", category: "memory", language: "hi", source: "form" as const, originalBody: "हमारी पहली होली ट्रेज़र फैंटेसी में बहुत यादगार थी . सभी फैमिलीज ने मिलकर रंग खेले  और शाम को भजन संध्या हुई.", consent: true, status: "editing" as const },
     { title: "Monsoon Evenings", authorName: "Sample Resident", unit: "B-204", category: "article", language: "en", source: "email" as const, originalBody: "When the first rain arrives, the whole township smells of wet earth and chai.", consent: true, status: "shortlisted" as const },
     { title: "मेरा सपनों का घर", authorName: "नमूना बच्चा", unit: "C-12", category: "kids", language: "hi", source: "paper" as const, originalBody: "", consent: true, isMinor: true, parentName: "नमूना अभिभावक" },
     { title: "Cricket final 2026", authorName: "Sample Player", unit: "D-7", category: "photo", language: "both", source: "whatsapp" as const, originalBody: "Photo from the final match.", consent: true, status: "proofreading" as const },
     { title: "बधाई: बोर्ड परीक्षा में 95%", authorName: "नमूना परिवार", unit: "A-305", category: "milestone", language: "hi", source: "form" as const, originalBody: "हमारी बेटी ने बोर्ड परीक्षा में 95% अंक प्राप्त किए।", consent: false },
   ];
   await db.insert(schema.contentItems).values(
-    subs.map((s, i) => ({ orgId: org.id, issueId: issue.id, number: i + 1, body: s.originalBody, ...s })),
+    subs.map((s, i) => ({ orgId: org.id, issueId: issue.id, number: i + 1, body: s.originalBody, originalTitle: s.title, ...s })),
   );
 
   console.log(`Seeded TFCA with issue ${issue.year} (${pageDefs.length} pages).`);

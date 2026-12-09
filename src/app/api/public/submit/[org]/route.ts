@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { checkFiles, createSubmission, currentIssueId } from "@/lib/submission-store";
+import { checkFiles, createSubmission, currentIssueId, entriesWindow } from "@/lib/submission-store";
 import { CATEGORIES, LANGUAGES, formatNumber } from "@/lib/submissions";
 import { normalizePhone } from "@/lib/password";
 
@@ -41,6 +41,7 @@ export async function POST(req: Request, ctx: RouteContext<"/api/public/submit/[
   if (!org) return Response.json({ error: "Unknown township" }, { status: 404 });
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
   if (limited(ip)) return Response.json({ error: "Too many submissions from here. Please try again later." }, { status: 429 });
+  if ((await entriesWindow(org.id)).closed) return Response.json({ error: "Entries for this year's magazine have closed. Thank you!" }, { status: 403 });
 
   const form = await req.formData();
   const fields = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string"));

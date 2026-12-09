@@ -2,8 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 
-export type ShellIssue = { id: string; title: string; year: number; pageCount: number; status: string; readOnly: string | null };
+export type ShellIssue = {
+  id: string;
+  title: string;
+  year: number;
+  pageCount: number;
+  status: string;
+  readOnly: string | null;
+  /** The next open deadline, for the status strip. */
+  next?: { title: string; label: string; tone: "overdue" | "soon" | "later" | "done" } | null;
+};
 export type NavItem = { href: string | null; label: string; group: string };
 
 const ISSUE_PATH = /^\/issues\/([0-9a-f-]{36})/;
@@ -15,9 +25,16 @@ function useCurrentIssue(issues: ShellIssue[]) {
   return { pathname, issue: issues.find((i) => i.id === id) ?? issues[0] ?? null, inIssue: !!id };
 }
 
+/** Any issue counts as the same place, so "Budget & printing" stays lit on every issue's budget. */
+const shape = (p: string) => p.replace(/\/issues\/[0-9a-f-]{36}/i, "/issues/:id");
+
 export function Sidebar({ items, orgName }: { items: NavItem[]; orgName: string }) {
-  const pathname = usePathname();
+  const pathname = shape(usePathname());
   const groups = [...new Set(items.map((i) => i.group))];
+  // The most specific link that matches is the active one.
+  const active = items
+    .filter((i) => i.href && pathname.startsWith(shape(i.href)))
+    .sort((a, b) => shape(b.href!).length - shape(a.href!).length)[0]?.href;
   return (
     <nav className="flex flex-col gap-4 p-3 text-sm">
       <div className="px-3 pt-2">
@@ -34,7 +51,8 @@ export function Sidebar({ items, orgName }: { items: NavItem[]; orgName: string 
                 <Link
                   key={i.label}
                   href={i.href}
-                  className={`block rounded px-3 py-1.5 ${pathname.startsWith(i.href) ? "bg-white/15 font-semibold" : "hover:bg-white/10"}`}
+                  className={`block rounded px-3 py-1.5 ${i.href === active ? "bg-white/15 font-semibold" : "hover:bg-white/10"}`}
+                  aria-current={i.href === active ? "page" : undefined}
                 >
                   {i.label}
                 </Link>
@@ -50,12 +68,49 @@ export function Sidebar({ items, orgName }: { items: NavItem[]; orgName: string 
   );
 }
 
+/** Search everything; press / to jump here from anywhere. */
+function SearchBox() {
+  const router = useRouter();
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const typing = t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
+      if ((e.key === "/" && !typing) || (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey))) {
+        e.preventDefault();
+        ref.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const q = ref.current?.value.trim();
+        if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
+      }}
+    >
+      <input
+        ref={ref}
+        type="search"
+        aria-label="Search everything"
+        placeholder="Search…  /"
+        className="w-52 rounded border bg-neutral-50 px-3 py-1.5 text-sm focus:w-72 focus:bg-white"
+      />
+    </form>
+  );
+}
+
 export function TopBar({ issues, canExport }: { issues: ShellIssue[]; canExport: boolean }) {
   const router = useRouter();
   const { issue } = useCurrentIssue(issues);
   const btn = "rounded border bg-white px-3 py-1.5 text-sm font-medium hover:bg-neutral-50";
   return (
     <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b bg-white/95 px-6 py-2.5 backdrop-blur">
+      <SearchBox />
       {issue ? (
         <>
           <select
@@ -104,6 +159,11 @@ export function StatusStrip({ issues }: { issues: ShellIssue[] }) {
       </span>
       <span>Bleed: 3 mm</span>
       <span>Print PDF: CMYK, PDF/X-3</span>
+      {issue.next && (
+        <Link href={`/issues/${issue.id}/schedule`} className={`hover:underline ${issue.next.tone === "overdue" ? "font-semibold text-rose-700" : issue.next.tone === "soon" ? "text-amber-800" : ""}`}>
+          Next: {issue.next.title} · {issue.next.label}
+        </Link>
+      )}
       <span className="ml-auto">
         {issue.title} {issue.year}
       </span>

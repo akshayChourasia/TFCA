@@ -43,6 +43,7 @@ export function preflightData(loaded: LoadedIssue, mode: PdfMode): PreflightIssu
 }
 
 type RenderFindings = {
+  fontsMissing: string[];
   overflow: number[];
   missing: { page: number; label: string }[];
   images: { page: number; dpi: number; src: string }[];
@@ -66,6 +67,7 @@ async function renderWithChromium(origin: string, orgId: string, issueId: string
     await page.evaluate(() => document.fonts.ready);
 
     const findings = await page.evaluate((): RenderFindings => {
+      const fontsMissing = ["Noto Serif Devanagari", "Mukta"].filter((f) => !document.fonts.check(`16px "${f}"`, "अ"));
       const pageOf = (el: Element) => Number((el.closest(".mag-sheet") as HTMLElement | null)?.dataset.page ?? 0);
       const overflow = Array.from(document.querySelectorAll<HTMLElement>("[data-overflow-check]"))
         .filter((el) => el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)
@@ -85,7 +87,7 @@ async function renderWithChromium(origin: string, orgId: string, issueId: string
           const dpi = Math.min(img.naturalWidth / Math.max(widthIn, 0.01), img.naturalHeight / Math.max(heightIn, 0.01));
           return { page: pageOf(img), dpi: Math.round(dpi), src: img.currentSrc.slice(0, 120) };
         });
-      return { overflow, missing, images };
+      return { fontsMissing, overflow, missing, images };
     });
 
     const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
@@ -97,6 +99,9 @@ async function renderWithChromium(origin: string, orgId: string, issueId: string
 
 function findingsToPreflight(f: RenderFindings, mode: PdfMode): PreflightIssue[] {
   const out: PreflightIssue[] = [];
+  for (const font of f.fontsMissing) {
+    out.push({ level: "error", page: null, message: `The ${font} font did not load, so Hindi text may print as boxes. Try again; if it repeats, tell the developer.` });
+  }
   for (const p of new Set(f.overflow)) {
     out.push({ level: "error", page: p, message: "Text does not fit on this page. Shorten it or continue it on another page." });
   }
@@ -197,14 +202,22 @@ function pdfxDef(iccPath: string, title: string) {
 `;
 }
 
+/** Renders every page and returns the layout checks only (no PDF), for the preflight screen. */
+export async function renderChecks(origin: string, loaded: LoadedIssue, mode: PdfMode): Promise<PreflightIssue[]> {
+  const { findings } = await renderWithChromium(origin, loaded.org.id, loaded.issue.id, mode);
+  return findingsToPreflight(findings, mode).sort((a, b) => (a.page ?? 0) - (b.page ?? 0));
+}
+
 export async function exportIssuePdf(opts: {
   origin: string;
   loaded: LoadedIssue;
   mode: PdfMode;
   force?: boolean;
+  /** Extra data checks (ads, consent, directory) to include; errors block print. */
+  extra?: PreflightIssue[];
 }): Promise<{ ok: true; pdf: Buffer; preflight: PreflightIssue[] } | { ok: false; preflight: PreflightIssue[] }> {
   const { loaded, mode } = opts;
-  const pre = preflightData(loaded, mode);
+  const pre = [...preflightData(loaded, mode), ...(mode === "print" ? (opts.extra ?? []) : (opts.extra ?? []).map((x) => ({ ...x, level: "warning" as const })))];
   if (!opts.force && pre.some((p) => p.level === "error")) return { ok: false, preflight: pre };
 
   const { pdf, findings } = await renderWithChromium(opts.origin, loaded.org.id, loaded.issue.id, mode);

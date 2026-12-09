@@ -36,9 +36,17 @@ export type Box = {
   fill?: string;
   /** mm */
   radius?: number;
+  /** Text columns for long body text (1 by default). */
+  columns?: number;
+  /** In a custom template: which piece of content fills this box. */
+  slot?: SlotKey;
 };
 
-export type DirectoryEntry = { name: string; unit: string | null; phone: string | null };
+/** Content slots a custom template can mark on its boxes. */
+export const SLOT_KEYS = ["section", "title", "subtitle", "author", "body", "quote", "photo"] as const;
+export type SlotKey = (typeof SLOT_KEYS)[number];
+
+export type DirectoryEntry = { name: string; nameHi?: string | null; unit: string | null; phone: string | null };
 export type TeamEntry = { name: string; creditTitle: string | null; creditQuote: string | null; photoUrl: string | null };
 export type ContentsEntry = { title: string; pageNumber: number; section: string | null };
 

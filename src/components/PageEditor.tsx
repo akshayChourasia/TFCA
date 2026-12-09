@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { PhotoPicker } from "@/components/PhotoTools";
 import { resetToTemplate, saveFreeBoxes, savePage, unlockPage } from "@/app/(studio)/actions";
 import { BoxInspector, FreeCanvas, newBox } from "./FreeEditor";
 import { TEMPLATES, templateByKey } from "@/templates";
@@ -413,8 +414,10 @@ function Field({ field, value, onChange }: { field: FieldDef; value: unknown; on
 
 function ImageField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   const [busy, setBusy] = useState(false);
+  const [picking, setPicking] = useState(false);
   return (
     <div>
+      {picking && <PhotoPicker onClose={() => setPicking(false)} onPick={(url) => (onChange(url), setPicking(false))} />}
       <div>{label}</div>
       <div className="mt-1 flex gap-2">
         <input className="block w-full rounded border px-2 py-1.5" placeholder="Paste an image URL or upload" value={value} onChange={(e) => onChange(e.target.value)} />
@@ -436,6 +439,9 @@ function ImageField({ label, value, onChange }: { label: string; value: string; 
             }}
           />
         </label>
+        <button type="button" className="shrink-0 rounded border px-3 py-1.5 hover:bg-neutral-50" onClick={() => setPicking(true)}>
+          Library
+        </button>
       </div>
     </div>
   );

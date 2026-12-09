@@ -35,7 +35,7 @@ export function ExportPanel({ issueId, canOverride }: { issueId: string; canOver
   }
 
   return (
-    <div className="w-full max-w-md rounded-lg border bg-white p-4 text-sm">
+    <div className="w-full text-sm">
       <div className="flex gap-2">
         <button
           onClick={() => run("print")}

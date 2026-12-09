@@ -102,6 +102,8 @@ export function boxStyle(box: Box): CSSProperties {
     fontFamily: box.font === "heading" ? "var(--font-heading)" : undefined,
     fontWeight: box.bold ? 800 : undefined,
     textAlign: box.align,
+    columnCount: box.kind === "text" && box.columns && box.columns > 1 ? box.columns : undefined,
+    columnGap: box.kind === "text" && box.columns && box.columns > 1 ? "6mm" : undefined,
     zIndex: 10 + (box.z ?? 0),
   };
 }
