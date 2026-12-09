@@ -82,7 +82,7 @@ export function PageEditor({
   return (
     <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(340px,440px)_1fr]">
       <div className="space-y-4">
-        <div className="rounded-lg border bg-white p-4 space-y-3 text-sm">
+        <div className="card p-4 space-y-3 text-sm">
           <label className="block">
             Template
             <select
@@ -135,7 +135,7 @@ export function PageEditor({
           </label>
         </div>
 
-        <div className="rounded-lg border bg-white p-4 space-y-3 text-sm">
+        <div className="card p-4 space-y-3 text-sm">
           {!freeMode ? (
             <>
               <div className="font-semibold">Free editing</div>
@@ -143,7 +143,7 @@ export function PageEditor({
               <div className="flex flex-wrap gap-2">
                 <button
                   disabled={locked || pending}
-                  className="rounded border border-[#1d2b4f] px-3 py-1.5 font-semibold text-[#1d2b4f] disabled:opacity-50"
+                  className="rounded border border-[#1b365d] px-3 py-1.5 font-semibold text-[#1b365d] disabled:opacity-50"
                   onClick={() =>
                     start(async () => {
                       await savePage(pageId, { data, section: section || null, templateKey, status });
@@ -158,7 +158,7 @@ export function PageEditor({
                 </button>
                 <button
                   disabled={locked || pending}
-                  className="rounded border px-3 py-1.5 disabled:opacity-50"
+                  className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 disabled:opacity-50"
                   onClick={() =>
                     start(async () => {
                       await savePage(pageId, { data, section: section || null, templateKey, status });
@@ -216,7 +216,7 @@ export function PageEditor({
                   <button
                     key={k}
                     disabled={locked}
-                    className="rounded bg-[#1d2b4f] px-3 py-1.5 text-white disabled:opacity-50"
+                    className="rounded bg-[#1b365d] px-3 py-1.5 text-white disabled:opacity-50"
                     onClick={() => {
                       const b = newBox(k, boxes);
                       setBoxesDirty([...boxes, b]);
@@ -247,7 +247,7 @@ export function PageEditor({
         </div>
 
         {!(freeMode && base === "blank") && (
-          <fieldset disabled={locked} className="rounded-lg border bg-white p-4 space-y-4 text-sm disabled:opacity-60">
+          <fieldset disabled={locked} className="card p-4 space-y-4 text-sm disabled:opacity-60">
             {tpl.fields.map((f) => (
               <Field key={f.key} field={f} value={data[f.key]} onChange={(v) => update(f.key, v)} />
             ))}
@@ -260,7 +260,7 @@ export function PageEditor({
           <button
             onClick={save}
             disabled={pending || saved}
-            className="rounded bg-[#8b1e2d] px-5 py-2 font-semibold text-white disabled:opacity-50"
+            className="rounded bg-primary-container px-5 py-2 font-semibold text-white disabled:opacity-50"
           >
             {pending ? "Saving…" : saved ? "Saved" : "Save (Ctrl+S)"}
           </button>
@@ -403,7 +403,7 @@ function Field({ field, value, onChange }: { field: FieldDef; value: unknown; on
               </div>
             ))}
           </div>
-          <button type="button" className="mt-2 text-sm text-[#1f5fa8]" onClick={() => set([...items, {}])}>
+          <button type="button" className="mt-2 text-sm text-[#006398]" onClick={() => set([...items, {}])}>
             + Add {field.itemLabel.toLowerCase()}
           </button>
         </div>
@@ -439,7 +439,7 @@ function ImageField({ label, value, onChange }: { label: string; value: string; 
             }}
           />
         </label>
-        <button type="button" className="shrink-0 rounded border px-3 py-1.5 hover:bg-neutral-50" onClick={() => setPicking(true)}>
+        <button type="button" className="shrink-0 rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5" onClick={() => setPicking(true)}>
           Library
         </button>
       </div>

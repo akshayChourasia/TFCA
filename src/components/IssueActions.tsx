@@ -89,7 +89,7 @@ export function IssueRowActions({ issue, perms }: { issue: Row; perms: Perms }) 
           <span>{ISSUE_STATUS_LABELS[issue.status as keyof typeof ISSUE_STATUS_LABELS]}</span>
         )}
         {perms.manage && (
-          <button className={`${link} text-[#1f5fa8]`} disabled={pending} onClick={() => setPanel(panel === "clone" ? null : "clone")}>
+          <button className={`${link} text-[#006398]`} disabled={pending} onClick={() => setPanel(panel === "clone" ? null : "clone")}>
             Copy to new year
           </button>
         )}
@@ -111,7 +111,7 @@ export function IssueRowActions({ issue, perms }: { issue: Row; perms: Perms }) 
             <input value={year} onChange={(e) => setYear(e.target.value)} inputMode="numeric" className="w-20 rounded border px-1.5 py-1" />
           </label>
           <button
-            className="rounded bg-[#1d2b4f] px-2.5 py-1 font-semibold text-white disabled:opacity-50"
+            className="rounded bg-[#1b365d] px-2.5 py-1 font-semibold text-white disabled:opacity-50"
             disabled={pending}
             onClick={() =>
               run(async () => {
@@ -183,8 +183,8 @@ export function LockPanel(props: { issueId: string; locked: boolean; lockedLabel
     });
 
   return (
-    <div className="rounded-lg border bg-white p-5 text-sm">
-      <h2 className="font-semibold">Lock after printing</h2>
+    <div className="card p-5 text-sm">
+      <h2 className="font-bold text-primary">Lock after printing</h2>
       {props.locked ? (
         <>
           <p className="mt-1 text-neutral-600">
@@ -192,12 +192,12 @@ export function LockPanel(props: { issueId: string; locked: boolean; lockedLabel
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             {props.hasPrinted && (
-              <a className="rounded bg-[#1d2b4f] px-3 py-1.5 font-semibold text-white" href={`/api/issues/${props.issueId}/printed`}>
+              <a className="rounded bg-[#1b365d] px-3 py-1.5 font-semibold text-white" href={`/api/issues/${props.issueId}/printed`}>
                 Download the PDF as printed
               </a>
             )}
             {props.canLock && (
-              <button className="rounded border px-3 py-1.5 disabled:opacity-50" disabled={pending} onClick={() => run(() => unlockIssue(props.issueId))}>
+              <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 disabled:opacity-50" disabled={pending} onClick={() => run(() => unlockIssue(props.issueId))}>
                 Unlock for changes
               </button>
             )}
@@ -211,7 +211,7 @@ export function LockPanel(props: { issueId: string; locked: boolean; lockedLabel
           </p>
           {props.canLock ? (
             <button
-              className="mt-3 rounded bg-[#8b1e2d] px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+              className="mt-3 rounded bg-primary-container px-3 py-1.5 font-semibold text-white disabled:opacity-50"
               disabled={pending}
               onClick={() => lock(false)}
             >

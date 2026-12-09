@@ -10,7 +10,7 @@ export function RestoreButton({ id, label }: { id: string; label: string }) {
     <span className="flex flex-col items-end">
       <button
         disabled={pending}
-        className="rounded border border-[#1d2b4f] px-2 py-1 font-medium text-[#1d2b4f] disabled:opacity-50"
+        className="rounded border border-[#1b365d] px-2 py-1 text-[#1b365d] disabled:opacity-50"
         onClick={() =>
           start(async () => {
             setError(null);

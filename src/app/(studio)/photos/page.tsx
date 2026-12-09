@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { can } from "@/lib/roles";
 import { LOW_RES_PX, loadPhotos, sharpCm } from "@/lib/photos";
 import { PhotoDetail, UploadPhotos } from "@/components/PhotoTools";
+import { Icon } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
@@ -42,9 +43,10 @@ export default async function PhotosPage({ searchParams }: PageProps<"/photos">)
 
   return (
     <div className="space-y-5 p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
-          <h1 className="text-2xl font-semibold">Photo library</h1>
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="photo_library" className="text-[14px]" />Photo library</div>
+<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Photo library</h1>
           <p className="mt-1 text-sm text-neutral-600">
             {all.length} photos from the team and residents. {counts.unused} not used yet, {counts.low} too small to print sharp.
           </p>
@@ -54,7 +56,7 @@ export default async function PhotosPage({ searchParams }: PageProps<"/photos">)
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <nav className="flex flex-wrap gap-1" aria-label="Photo filters">
           {FILTERS.map((f) => (
-            <Link key={f.key} href={href({ show: f.key, id: "" })} className={`rounded-full border px-3 py-1 ${filter === f.key ? "border-[#1d2b4f] bg-[#1d2b4f] text-white" : "bg-white"}`}>
+            <Link key={f.key} href={href({ show: f.key, id: "" })} className={`rounded-full border px-3 py-1 ${filter === f.key ? "border-[#1b365d] bg-[#1b365d] text-white" : "bg-white"}`}>
               {f.label}
             </Link>
           ))}
@@ -62,7 +64,7 @@ export default async function PhotosPage({ searchParams }: PageProps<"/photos">)
         <form action="/photos" className="flex gap-2">
           {filter && <input type="hidden" name="show" value={filter} />}
           <input name="q" defaultValue={q} placeholder="Search caption, tag, name" aria-label="Search photos" className="w-56 rounded border px-3 py-1" />
-          <button className="rounded border bg-white px-3 py-1">Search</button>
+          <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1">Search</button>
         </form>
       </div>
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -74,7 +76,7 @@ export default async function PhotosPage({ searchParams }: PageProps<"/photos">)
                 <Link
                   href={href({ id: p.id })}
                   scroll={false}
-                  className={`block overflow-hidden rounded-lg border bg-white ${selected?.id === p.id ? "ring-2 ring-[#1d2b4f]" : ""}`}
+                  className={`block overflow-hidden card ${selected?.id === p.id ? "ring-2 ring-[#1b365d]" : ""}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.url} alt={p.caption ?? ""} loading="lazy" className="aspect-[4/3] w-full bg-neutral-100 object-cover" />
@@ -90,7 +92,7 @@ export default async function PhotosPage({ searchParams }: PageProps<"/photos">)
               </li>
             );
           })}
-          {!shown.length && <li className="col-span-full rounded-lg border bg-white p-6 text-center text-sm text-neutral-500">No photos match.</li>}
+          {!shown.length && <li className="col-span-full card p-6 text-center text-sm text-neutral-500">No photos match.</li>}
         </ul>
         <aside>
           {selected ? (
@@ -104,7 +106,7 @@ export default async function PhotosPage({ searchParams }: PageProps<"/photos">)
               }}
             />
           ) : (
-            <div className="rounded-lg border bg-white p-4 text-sm text-neutral-500">Pick a photo to see where it&apos;s used, how big it prints, and to add a caption or credit.</div>
+            <div className="card p-4 text-sm text-neutral-500">Pick a photo to see where it&apos;s used, how big it prints, and to add a caption or credit.</div>
           )}
         </aside>
       </div>

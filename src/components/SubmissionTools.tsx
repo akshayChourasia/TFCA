@@ -77,7 +77,7 @@ export function SubmissionControls(props: {
             </select>
           </label>
           <button
-            className="mt-2 w-full rounded bg-[#1d2b4f] px-3 py-2 font-semibold text-white disabled:opacity-50"
+            className="mt-2 w-full rounded bg-[#1b365d] px-3 py-2 font-semibold text-white disabled:opacity-50"
             disabled={pending || !page}
             onClick={() => run(() => placeOnPage(props.id, page))}
           >
@@ -88,14 +88,14 @@ export function SubmissionControls(props: {
       )}
       <div className="flex flex-wrap gap-2">
         <button
-          className="rounded border px-3 py-1.5 disabled:opacity-50"
+          className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 disabled:opacity-50"
           disabled={pending}
           onClick={() => run(() => setSubmissionStatus(props.id, "proofreading"))}
         >
           Send to proofreading
         </button>
         {wa && (
-          <a className="rounded border px-3 py-1.5 text-emerald-800" href={wa} target="_blank" rel="noreferrer">
+          <a className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 text-emerald-800" href={wa} target="_blank" rel="noreferrer">
             Message on WhatsApp
           </a>
         )}
@@ -125,7 +125,7 @@ export function PaperEntryForm() {
   const input = "mt-1 block w-full rounded border px-2 py-1.5";
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="rounded border bg-white px-3 py-1.5 text-sm font-medium hover:bg-neutral-50">
+      <button onClick={() => setOpen(true)} className="rounded bg-surface-high px-3 py-1.5 text-sm font-semibold text-ink hover:bg-surface-highest">
         + Add paper / WhatsApp entry
       </button>
     );
@@ -143,9 +143,9 @@ export function PaperEntryForm() {
     router.refresh();
   }
   return (
-    <form onSubmit={submit} className="w-full rounded-lg border bg-white p-4 text-sm">
+    <form onSubmit={submit} className="w-full card p-4 text-sm">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">Add an entry that came on paper, WhatsApp or email</h2>
+        <h2 className="font-bold text-primary">Add an entry that came on paper, WhatsApp or email</h2>
         <button type="button" className="text-neutral-500 underline" onClick={() => setOpen(false)}>Close</button>
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-4">
@@ -192,7 +192,7 @@ export function PaperEntryForm() {
         </div>
       </div>
       {state.error && <div className="mt-2 text-rose-700">{state.error}</div>}
-      <button disabled={state.busy} className="mt-3 rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50">
+      <button disabled={state.busy} className="mt-3 rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50">
         {state.busy ? "Saving…" : "Save entry"}
       </button>
     </form>
@@ -203,7 +203,7 @@ export function CopyLink({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
-      className="text-[#1f5fa8] underline"
+      className="text-[#006398] underline"
       onClick={async () => {
         await navigator.clipboard.writeText(url);
         setCopied(true);

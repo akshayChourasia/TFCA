@@ -120,7 +120,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
     <div className="max-w-4xl space-y-5 p-8">
       <form action="/search" role="search" className="flex gap-2">
         <input name="q" defaultValue={q} autoFocus aria-label="Search" placeholder="Search pages, entries, members, advertisers, photos" className="flex-1 rounded border px-3 py-2" />
-        <button className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white">Search</button>
+        <button className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white">Search</button>
       </form>
       {q.length < 2 ? (
         <p className="text-sm text-neutral-600">Type at least two letters. Works in Hindi and English, and with entry numbers like #12, flats like B-204, or mobile numbers.</p>
@@ -132,10 +132,10 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           {found.map((g) => (
             <section key={g.key} aria-label={g.label}>
               <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-neutral-500">{g.label}</h2>
-              <ul className="divide-y rounded-lg border bg-white">
+              <ul className="divide-y card">
                 {g.hits.map((h, i) => (
                   <li key={i}>
-                    <Link href={h.href} className="block px-4 py-2.5 hover:bg-neutral-50">
+                    <Link href={h.href} className="block px-4 py-2.5">
                       <div className="font-medium">{h.title}</div>
                       {h.sub && <div className="truncate text-xs text-neutral-500">{h.sub}</div>}
                     </Link>

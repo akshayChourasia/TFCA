@@ -9,6 +9,7 @@ import { PIPELINE, PREMIUM_SLOTS, SLOTS, SLOT_LABELS, artworkDpi, bookingStage, 
 import { RateCardEditor } from "@/components/AdsManager";
 import { AdTargetEditor, BatchInvoicesButton, NewDealForm, PipelineCard, RenewalActions, type CardBooking } from "@/components/CrmTools";
 import { Register } from "./Register";
+import { Icon } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
         <Link
           key={v.key}
           href={`/advertisers?view=${v.key}${issue ? `&issue=${issue.id}` : ""}`}
-          className={`px-3 py-2 ${view === v.key ? "border-b-2 border-[#1d2b4f] font-semibold" : "text-neutral-600"}`}
+          className={`px-3 py-2 ${view === v.key ? "border-b-2 border-[#1b365d] font-semibold" : "text-neutral-600"}`}
         >
           {v.label}
         </Link>
@@ -49,9 +50,10 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
     </nav>
   );
   const header = (
-    <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
       <div>
-        <h1 className="text-2xl font-semibold">Advertisers & CRM</h1>
+        <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="campaign" className="text-[14px]" />Advertisers & CRM pipeline</div>
+<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Advertisers & CRM</h1>
         <p className="mt-1 text-sm text-neutral-600">Bookings from first call to paid, proofs approved on WhatsApp, and last year&apos;s advertisers to renew.</p>
       </div>
       {issues.length > 1 && (
@@ -65,7 +67,7 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
               ))}
             </select>
           </label>{" "}
-          <button className="rounded border bg-white px-2 py-1.5">Show</button>
+          <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1.5">Show</button>
         </form>
       )}
     </div>
@@ -164,16 +166,16 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
       {header}
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <section className="rounded-lg border bg-white p-4" aria-label="Revenue">
+        <section className="card p-4" aria-label="Revenue">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-neutral-500">
             Booked vs target
             {target ? <span className="rounded bg-sky-100 px-1.5 py-0.5 text-sky-800">{pct(booked, target)}%</span> : null}
           </div>
-          <div className="mt-1 text-2xl font-semibold">{inr(booked)}</div>
+          <div className="mt-1 text-2xl font-bold text-primary">{inr(booked)}</div>
           {target ? (
             <>
               <div className="mt-2 h-2 overflow-hidden rounded bg-neutral-100">
-                <div className="h-full bg-[#1d2b4f]" style={{ width: `${pct(booked, target)}%` }} />
+                <div className="h-full bg-[#1b365d]" style={{ width: `${pct(booked, target)}%` }} />
               </div>
               <div className="mt-1 flex justify-between text-xs text-neutral-600">
                 <span>Target {inr(target)}</span>
@@ -185,9 +187,9 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
             <AdTargetEditor issueId={issue.id} targetInr={target} />
           </div>
         </section>
-        <section className="rounded-lg border bg-white p-4" aria-label="Collected">
+        <section className="card p-4" aria-label="Collected">
           <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Collected</div>
-          <div className="mt-1 text-2xl font-semibold">{inr(collected)}</div>
+          <div className="mt-1 text-2xl font-bold text-primary">{inr(collected)}</div>
           <div className="mt-2 flex h-2 overflow-hidden rounded bg-neutral-100">
             <div className="h-full bg-emerald-600" style={{ width: `${pct(collected, booked)}%` }} />
             <div className="h-full bg-amber-500" style={{ width: `${pct(outstanding, booked)}%` }} />
@@ -197,12 +199,12 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
             <span className={outstanding ? "text-amber-700" : ""}>Outstanding {inr(outstanding)}</span>
           </div>
         </section>
-        <section className="rounded-lg border bg-white p-4" aria-label="Ad inventory">
+        <section className="card p-4" aria-label="Ad inventory">
           <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Ad inventory</div>
-          <div className="mt-1 text-2xl font-semibold">{sold.length} <span className="text-base font-normal text-neutral-500">ads sold</span></div>
+          <div className="mt-1 text-2xl font-bold text-primary">{sold.length} <span className="text-base font-normal text-neutral-500">ads sold</span></div>
           <div className="mt-2 flex flex-wrap gap-1 text-[11px]">
             {premium.map((p) => (
-              <span key={p.slot} className={`rounded px-1.5 py-0.5 ${p.sold ? "bg-[#1d2b4f] text-white" : "bg-emerald-50 text-emerald-800"}`}>
+              <span key={p.slot} className={`rounded px-1.5 py-0.5 ${p.sold ? "bg-[#1b365d] text-white" : "bg-emerald-50 text-emerald-800"}`}>
                 {SLOT_LABELS[p.slot]}: {p.sold ? "sold" : "open"}
               </span>
             ))}
@@ -211,11 +213,11 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
             </span>
           </div>
         </section>
-        <section className="rounded-lg border bg-white p-4" aria-label="Renewals">
+        <section className="card p-4" aria-label="Renewals">
           <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{prevIssue ? `${prevIssue.year} renewals` : "Renewals"}</div>
           {prevIssue ? (
             <>
-              <div className="mt-1 text-2xl font-semibold">
+              <div className="mt-1 text-2xl font-bold text-primary">
                 {rebooked.length} / {prevAdvertisers.length} <span className="text-base font-normal text-neutral-500">re-signed</span>
               </div>
               <div className="mt-1 text-xs text-neutral-600">{toRenew.length ? `${toRenew.length} still to ask, see below` : rebooked.length < prevAdvertisers.length ? "The rest are in the pipeline" : "Everyone from last year is back"}</div>
@@ -231,11 +233,11 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
       {view === "rates" ? (
         <section>
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold">Rate card for {issue.title} {issue.year}</h2>
-            <Link href={`/issues/${issue.id}/rate-card`} className="rounded border bg-white px-3 py-1.5 text-sm font-medium">Rate card PDF</Link>
+            <h2 className="font-bold text-primary">Rate card for {issue.title} {issue.year}</h2>
+            <Link href={`/issues/${issue.id}/rate-card`} className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 text-sm">Rate card PDF</Link>
           </div>
           <RateCardEditor issueId={issue.id} rates={SLOTS.map((s) => ({ slot: s, label: SLOT_LABELS[s], priceInr: rates.find((r) => r.slot === s)?.priceInr ?? null }))} />
-          <table className="mt-4 w-full max-w-2xl rounded-lg border bg-white text-sm">
+          <table className="mt-4 w-full max-w-2xl card text-sm">
             <thead className="bg-neutral-50 text-left text-xs text-neutral-500">
               <tr>
                 <th className="px-3 py-2">Space</th>
@@ -264,12 +266,12 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
             <BatchInvoicesButton issueId={issue.id} count={toInvoice} />
             <Link
               href={`/advertisers?view=pipeline&issue=${issue.id}${dueOnly ? "" : "&due=1"}`}
-              className={`rounded border px-3 py-1.5 font-medium ${dueOnly ? "border-[#1d2b4f] bg-sky-50" : "bg-white"}`}
+              className={`rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 ${dueOnly ? "border-[#1b365d] bg-sky-50" : "bg-white"}`}
             >
               Follow-ups due{dueCount ? ` (${dueCount})` : ""}
             </Link>
-            <a href={`/api/invoices/export?issue=${issue.id}`} className="rounded border bg-white px-3 py-1.5 font-medium">Export invoices (GST)</a>
-            <Link href={`/issues/${issue.id}/rate-card`} className="rounded border bg-white px-3 py-1.5 font-medium">Rate card PDF</Link>
+            <a href={`/api/invoices/export?issue=${issue.id}`} className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5">Export invoices (GST)</a>
+            <Link href={`/issues/${issue.id}/rate-card`} className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5">Rate card PDF</Link>
             <form action="/advertisers" className="ml-auto flex gap-1">
               <input type="hidden" name="issue" value={issue.id} />
               <input name="q" defaultValue={q} placeholder="Search advertiser, invoice, UTR" className="w-64 rounded border px-3 py-1.5" aria-label="Search bookings" />
@@ -300,8 +302,8 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
           )}
 
           {prevIssue && toRenew.length > 0 && (
-            <section className="rounded-lg border bg-white p-4" aria-label="Renewals to ask">
-              <h2 className="font-semibold">
+            <section className="card p-4" aria-label="Renewals to ask">
+              <h2 className="font-bold text-primary">
                 {prevIssue.year} advertisers to renew for {issue.year}
               </h2>
               <p className="text-xs text-neutral-500">The WhatsApp button opens a ready message. Sending to everyone at once needs the WhatsApp Business API (coming later).</p>

@@ -60,7 +60,7 @@ export function AdvertiserForm({ advertiser }: { advertiser: Advertiser | null }
         <textarea name="address" rows={2} defaultValue={advertiser?.address ?? ""} className={input} />
       </label>
       <div className="sm:col-span-2 flex items-center gap-3">
-        <button disabled={pending} className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50">
+        <button disabled={pending} className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50">
           {pending ? "Saving…" : advertiser ? "Save" : "Add advertiser"}
         </button>
         {msg && <span className="text-neutral-600">{msg}</span>}

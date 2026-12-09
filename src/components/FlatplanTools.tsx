@@ -19,14 +19,14 @@ function useRun() {
 }
 
 /** "+ Add 4 pages" and "Balance to a multiple of 4". */
-export function AddSheetButtons({ issueId, toAdd }: { issueId: string; toAdd: number }) {
+export function AddSheetButtons({ issueId, toAdd, hero }: { issueId: string; toAdd: number; hero?: boolean }) {
   const { pending, error, run } = useRun();
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button
         disabled={pending}
         onClick={() => run(() => addBlankPages(issueId, 4))}
-        className="rounded border bg-white px-3 py-1.5 text-sm font-medium hover:bg-neutral-50 disabled:opacity-50"
+        className={`rounded px-3 py-2 text-sm font-bold disabled:opacity-50 ${hero ? "bg-white text-primary shadow-md hover:bg-surface-low" : "border bg-white hover:bg-neutral-50"}`}
         title="One more printed sheet: 4 empty pages before the back cover"
       >
         + Add 4 pages
@@ -35,12 +35,12 @@ export function AddSheetButtons({ issueId, toAdd }: { issueId: string; toAdd: nu
         <button
           disabled={pending}
           onClick={() => run(() => addBlankPages(issueId, toAdd))}
-          className="rounded bg-amber-500 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded border border-secondary-container/40 bg-secondary-container/20 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           Add {toAdd} empty page{toAdd > 1 ? "s" : ""} to reach a multiple of 4
         </button>
       )}
-      {error && <span className="text-sm text-rose-700">{error}</span>}
+      {error && <span className={`text-sm ${hero ? "text-danger-container" : "text-rose-700"}`}>{error}</span>}
     </div>
   );
 }
@@ -57,8 +57,8 @@ export function FillerTray(props: {
   const { pending, error, run } = useRun();
   const [target, setTarget] = useState(props.emptyPages[0]?.id ?? "new");
   return (
-    <div className="rounded-lg border bg-white p-4 text-sm">
-      <h2 className="font-semibold">Filler tray</h2>
+    <div className="card p-4 text-sm">
+      <h2 className="font-bold text-primary">Filler tray</h2>
       <p className="mt-1 text-neutral-600">Ready-made pages for gaps.</p>
       <label className="mt-3 block text-xs text-neutral-600">
         Put it on
@@ -79,7 +79,7 @@ export function FillerTray(props: {
               </div>
               <button
                 disabled={pending}
-                className="shrink-0 rounded bg-[#1d2b4f] px-2 py-1 text-xs font-semibold text-white disabled:opacity-50"
+                className="shrink-0 rounded bg-[#1b365d] px-2 py-1 text-xs font-semibold text-white disabled:opacity-50"
                 onClick={() =>
                   run(async () => {
                     let pageId = target;

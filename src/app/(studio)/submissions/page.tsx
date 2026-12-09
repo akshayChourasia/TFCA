@@ -18,6 +18,7 @@ import {
   wordCount,
 } from "@/lib/submissions";
 import { CopyLink, PaperEntryForm, SubmissionControls } from "@/components/SubmissionTools";
+import { Icon } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ const STATUS_STYLE: Record<string, string> = {
   editing: "bg-amber-100 text-amber-800",
   proofreading: "bg-orange-100 text-orange-800",
   approved: "bg-emerald-100 text-emerald-800",
-  placed: "bg-[#1d2b4f] text-white",
+  placed: "bg-[#1b365d] text-white",
   rejected: "bg-neutral-200 text-neutral-600",
 };
 
@@ -107,7 +108,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
   const publicUrl = `${proto}://${host}/submit/${org.slug}`;
-  const qr = await QRCode.toDataURL(publicUrl, { margin: 1, width: 240, color: { dark: "#1d2b4f" } });
+  const qr = await QRCode.toDataURL(publicUrl, { margin: 1, width: 240, color: { dark: "#1b365d" } });
 
   const href = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams();
@@ -120,15 +121,16 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
 
   return (
     <div className="p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
-          <h1 className="text-2xl font-semibold">Submissions</h1>
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="move_to_inbox" className="text-[14px]" />Submissions & intake</div>
+<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Submissions</h1>
           <p className="mt-1 text-sm text-neutral-600">
             Stories, poems, drawings and photos from residents. The original is always kept; edits happen on the Editorial desk.
           </p>
         </div>
         <div className="flex gap-2 text-sm">
-          <a href="/api/submissions/csv" className="rounded border bg-white px-3 py-1.5 font-medium hover:bg-neutral-50">
+          <a href="/api/submissions/csv" className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5">
             Export CSV
           </a>
         </div>
@@ -136,7 +138,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
 
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {stats.map((s) => (
-          <div key={s.label} className={`rounded-lg border bg-white p-3 ${s.warn ? "border-rose-300" : ""}`}>
+          <div key={s.label} className={`card p-3 ${s.warn ? "border-rose-300" : ""}`}>
             <div className="text-xs text-neutral-500">{s.label}</div>
             <div className={`mt-1 text-xl font-semibold ${s.warn ? "text-rose-700" : ""}`}>{s.value}</div>
           </div>
@@ -146,11 +148,11 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
       <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           <nav className="flex flex-wrap gap-1 border-b text-sm" aria-label="Categories">
-            <Link href={href({ cat: null, id: null })} className={`px-3 py-2 ${!cat ? "border-b-2 border-[#1d2b4f] font-semibold" : "text-neutral-600"}`}>
+            <Link href={href({ cat: null, id: null })} className={`px-3 py-2 ${!cat ? "border-b-2 border-[#1b365d] font-semibold" : "text-neutral-600"}`}>
               All ({all.length})
             </Link>
             {Object.entries(CATEGORIES).map(([k, v]) => (
-              <Link key={k} href={href({ cat: k, id: null })} className={`px-3 py-2 ${cat === k ? "border-b-2 border-[#1d2b4f] font-semibold" : "text-neutral-600"}`}>
+              <Link key={k} href={href({ cat: k, id: null })} className={`px-3 py-2 ${cat === k ? "border-b-2 border-[#1b365d] font-semibold" : "text-neutral-600"}`}>
                 {v} ({counts(k)})
               </Link>
             ))}
@@ -170,7 +172,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
                 <option key={k} value={k}>{v}</option>
               ))}
             </select>
-            <button className="rounded bg-[#1d2b4f] px-3 py-1.5 font-semibold text-white">Filter</button>
+            <button className="rounded bg-[#1b365d] px-3 py-1.5 font-semibold text-white">Filter</button>
             {(q || lang || status) && (
               <Link href={href({ q: null, lang: null, status: null, id: null })} className="px-2 py-1.5 text-neutral-600 underline">
                 Clear
@@ -178,7 +180,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
             )}
           </form>
 
-          <div className="mt-3 overflow-x-auto rounded-lg border bg-white">
+          <div className="mt-3 overflow-x-auto card">
             <table className="w-full text-sm">
               <thead className="bg-neutral-50 text-left text-xs text-neutral-500">
                 <tr>
@@ -203,7 +205,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
                   return (
                     <tr key={s.id} className={`border-t align-top ${s.id === selectedId ? "bg-sky-50" : "hover:bg-neutral-50"}`}>
                       <td className="px-3 py-2 font-mono text-xs">
-                        <Link href={href({ id: s.id })} className="text-[#1f5fa8] underline">{formatNumber(s.number)}</Link>
+                        <Link href={href({ id: s.id })} className="text-[#006398] underline">{formatNumber(s.number)}</Link>
                       </td>
                       <td className="px-3 py-2">
                         <div className="font-medium">{s.authorName}</div>
@@ -253,11 +255,11 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
 
         <aside className="space-y-4">
           {selected ? (
-            <section className="rounded-lg border bg-white p-4" aria-label="Submission detail">
+            <section className="card p-4" aria-label="Submission detail">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="font-mono text-xs text-neutral-500">{formatNumber(selected.number)} · {SOURCES[selected.source]}</div>
-                  <h2 className="font-semibold">{selected.title}</h2>
+                  <h2 className="font-bold text-primary">{selected.title}</h2>
                   <div className="text-sm text-neutral-600">
                     {selected.authorName}
                     {selected.unit && `, ${selected.unit}`}
@@ -265,7 +267,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
                   <Link href={href({ id: null })} className="text-neutral-500 underline">Close</Link>
-                  <Link href={`/editorial?view=desk&id=${selected.id}`} className="text-[#1f5fa8] underline">Open in Editorial desk</Link>
+                  <Link href={`/editorial?view=desk&id=${selected.id}`} className="text-[#006398] underline">Open in Editorial desk</Link>
                 </div>
               </div>
               <div className="mt-3 space-y-1 text-xs">
@@ -323,22 +325,22 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
             <section className="rounded-lg border border-dashed bg-white p-4 text-sm text-neutral-500">Pick an entry to read it, check its photos and place it on a page.</section>
           )}
 
-          <section className="rounded-lg border bg-white p-4 text-sm">
-            <h2 className="font-semibold">Collect entries from residents</h2>
+          <section className="card p-4 text-sm">
+            <h2 className="font-bold text-primary">Collect entries from residents</h2>
             <p className="mt-1 text-neutral-600">Share this link on the township WhatsApp group, or print the QR code on the notice board.</p>
             <div className="mt-2 break-all rounded bg-neutral-50 px-2 py-1 font-mono text-xs">{publicUrl}</div>
             <div className="mt-2 flex gap-3">
               <CopyLink url={publicUrl} />
-              <a href={publicUrl} target="_blank" rel="noreferrer" className="text-[#1f5fa8] underline">Open form</a>
-              <a href={qr} download={`${org.slug}-submit-qr.png`} className="text-[#1f5fa8] underline">Download QR</a>
+              <a href={publicUrl} target="_blank" rel="noreferrer" className="text-[#006398] underline">Open form</a>
+              <a href={qr} download={`${org.slug}-submit-qr.png`} className="text-[#006398] underline">Download QR</a>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qr} alt="QR code for the submission form" className="mt-3 h-40 w-40" />
           </section>
 
-          <section className="rounded-lg border bg-white p-4 text-sm">
+          <section className="card p-4 text-sm">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">WhatsApp reminder blast</h2>
+              <h2 className="font-bold text-primary">WhatsApp reminder blast</h2>
               <span className="rounded bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">Coming soon</span>
             </div>
             <p className="mt-1 text-neutral-600">

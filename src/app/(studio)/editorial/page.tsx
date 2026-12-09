@@ -11,6 +11,7 @@ import { CATEGORIES, LANGUAGES, SOURCES, SUBMISSION_STATUSES, formatNumber, phot
 import { templateByKey } from "@/templates";
 import { CopyRaw, DocxImport, EditPane, Flagged, NotesPanel, SignoffPanel, TeamPanel } from "@/components/EditorialDesk";
 import { StyleGuideEditor } from "@/components/StyleGuideEditor";
+import { Icon } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
@@ -49,19 +50,20 @@ export default async function EditorialPage({ searchParams }: PageProps<"/editor
 
   return (
     <div className="p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
-          <h1 className="text-2xl font-semibold">Editorial desk</h1>
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="edit_note" className="text-[14px]" />Editorial & proofreading</div>
+<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Editorial desk</h1>
           <p className="mt-1 text-sm text-neutral-600">
             Edit and proofread entries side by side with the original. The resident&apos;s original is never changed.
           </p>
         </div>
         <div className="flex flex-wrap items-start gap-2 text-sm">
           <DocxImport />
-          <a href="/api/editorial/report" className="rounded border bg-white px-3 py-1.5 font-medium hover:bg-neutral-50">
+          <a href="/api/editorial/report" className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5">
             Export editorial report
           </a>
-          <Link href="/submissions" className="rounded bg-[#1d2b4f] px-3 py-1.5 font-semibold text-white">
+          <Link href="/submissions" className="rounded bg-[#1b365d] px-3 py-1.5 font-semibold text-white">
             + Add paper / WhatsApp entry
           </Link>
         </div>
@@ -69,17 +71,17 @@ export default async function EditorialPage({ searchParams }: PageProps<"/editor
 
       <div className="mt-6 flex flex-wrap items-stretch gap-3">
         {stats.map((s) => (
-          <div key={s.label} className="min-w-36 flex-1 rounded-lg border bg-white p-3">
-            <div className="text-xl font-semibold">{s.value}</div>
+          <div key={s.label} className="min-w-36 flex-1 card p-3">
+            <div className="text-xl font-bold text-primary">{s.value}</div>
             <div className="text-xs text-neutral-500">{s.label}</div>
           </div>
         ))}
-        <nav className="flex rounded-lg border bg-white p-1 text-sm" aria-label="Views">
+        <nav className="flex card p-1 text-sm" aria-label="Views">
           {tabs.map((t) => (
             <Link
               key={t.key}
               href={`/editorial?view=${t.key}${selectedId && t.key === "desk" ? `&id=${selectedId}` : ""}`}
-              className={`flex items-center rounded px-3 ${view === t.key ? "bg-[#1d2b4f] font-semibold text-white" : "text-neutral-600 hover:bg-neutral-50"}`}
+              className={`flex items-center rounded px-3 ${view === t.key ? "bg-[#1b365d] font-semibold text-white" : "text-neutral-600"}`}
               aria-current={view === t.key ? "page" : undefined}
             >
               {t.label}
@@ -123,7 +125,7 @@ function Board({ items, who }: { items: Item[]; who: (id: string | null) => stri
             <ul className="space-y-2">
               {col.map((i) => (
                 <li key={i.id}>
-                  <Link href={`/editorial?view=desk&id=${i.id}`} className="block rounded border bg-white p-2 text-sm hover:border-[#1d2b4f]">
+                  <Link href={`/editorial?view=desk&id=${i.id}`} className="block rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest p-2 text-sm hover:border-[#1b365d]">
                     <div className="font-mono text-[11px] text-neutral-500">{formatNumber(i.number)} · {CATEGORIES[i.category as keyof typeof CATEGORIES] ?? i.category}</div>
                     <div className="font-medium">{i.title}</div>
                     <div className="text-xs text-neutral-500">{i.authorName}</div>
@@ -158,7 +160,7 @@ async function Desk(props: {
   if (!selected) {
     return (
       <div className="rounded-lg border border-dashed bg-white p-8 text-center text-sm text-neutral-600">
-        Nothing is waiting on the desk. Shortlist entries in <Link href="/submissions" className="text-[#1f5fa8] underline">Submissions</Link>, or import Word files.
+        Nothing is waiting on the desk. Shortlist entries in <Link href="/submissions" className="text-[#006398] underline">Submissions</Link>, or import Word files.
       </div>
     );
   }
@@ -186,7 +188,7 @@ async function Desk(props: {
             <Link
               key={q.id}
               href={`/editorial?view=desk&id=${q.id}`}
-              className={`shrink-0 rounded-full border px-3 py-1 ${q.id === selected.id ? "border-[#1d2b4f] bg-[#1d2b4f] text-white" : "bg-white hover:border-neutral-400"}`}
+              className={`shrink-0 rounded-full border px-3 py-1 ${q.id === selected.id ? "border-[#1b365d] bg-[#1b365d] text-white" : "bg-white hover:border-neutral-400"}`}
             >
               {formatNumber(q.number)} {q.title.length > 28 ? `${q.title.slice(0, 28)}…` : q.title}
               <span className={`ml-1 text-xs ${q.id === selected.id ? "text-white/70" : "text-neutral-500"}`}>· {SUBMISSION_STATUSES[q.status]}</span>
@@ -197,10 +199,10 @@ async function Desk(props: {
       {readOnly && <div className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">This entry belongs to an issue that is archived or locked. It is read only.</div>}
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_300px]">
-        <section className="rounded-lg border bg-white" aria-label="Original">
+        <section className="card" aria-label="Original">
           <div className="border-b px-4 py-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">Original, as received</h2>
+              <h2 className="font-bold text-primary">Original, as received</h2>
               <span className="rounded bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600">Read only</span>
             </div>
             <div className="mt-2 text-sm">
@@ -262,8 +264,8 @@ async function Desk(props: {
             </div>
           )}
           {assets.length > 0 && (
-            <section className="rounded-lg border bg-white p-4 text-sm">
-              <h2 className="font-semibold">Attached photos</h2>
+            <section className="card p-4 text-sm">
+              <h2 className="font-bold text-primary">Attached photos</h2>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {assets.map((a) => {
                   const q = photoQuality(a.widthPx);

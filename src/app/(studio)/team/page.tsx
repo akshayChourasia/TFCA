@@ -3,6 +3,7 @@ import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { ROLES, ROLE_LABELS, ROLE_SUMMARY, can } from "@/lib/roles";
 import { AddMemberForm, MemberRow } from "@/components/TeamManager";
+import { Icon } from "@/components/Shell";
 
 export default async function TeamPage() {
   const user = await requireUser();
@@ -16,11 +17,12 @@ export default async function TeamPage() {
   const roles = ROLES.map((r) => ({ value: r, label: ROLE_LABELS[r] }));
   return (
     <div className="p-8 max-w-5xl">
-      <h1 className="text-2xl font-semibold">Team & logins</h1>
+      <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="badge" className="text-[14px]" />Team & logins</div>
+<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Team & logins</h1>
       <p className="mt-1 text-sm text-neutral-600">
         Add team members with their mobile number. They get a temporary password and set their own on first login.
       </p>
-      <div className="mt-6 overflow-x-auto rounded-lg border bg-white">
+      <div className="mt-6 overflow-x-auto card">
         <table className="w-full text-sm">
           <thead className="bg-neutral-50 text-left text-neutral-600">
             <tr>
@@ -52,12 +54,12 @@ export default async function TeamPage() {
         </table>
       </div>
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="rounded-lg border bg-white p-5">
-          <h2 className="font-semibold">Add team member</h2>
+        <div className="card p-5">
+          <h2 className="font-bold text-primary">Add team member</h2>
           <AddMemberForm roles={roles} />
         </div>
-        <div className="rounded-lg border bg-white p-5 text-sm">
-          <h2 className="font-semibold">What each role can do</h2>
+        <div className="card p-5 text-sm">
+          <h2 className="font-bold text-primary">What each role can do</h2>
           <dl className="mt-2 space-y-1.5">
             {ROLES.map((r) => (
               <div key={r}>

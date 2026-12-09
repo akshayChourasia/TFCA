@@ -38,7 +38,7 @@ export function AddPageBar({
   const [after, setAfter] = useState<string>("end");
   const [pending, start] = useTransition();
   return (
-    <div className="mt-6 flex flex-wrap items-end gap-3 rounded-lg border bg-white p-4 text-sm">
+    <div className="mt-6 flex flex-wrap items-end gap-3 card p-4 text-sm">
       <label>
         New page
         <select value={tpl} onChange={(e) => setTpl(e.target.value)} className="mt-1 block rounded border px-2 py-1.5">
@@ -58,7 +58,7 @@ export function AddPageBar({
       </label>
       <button
         disabled={pending}
-        className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50"
+        className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50"
         onClick={() =>
           start(async () => {
             const id = await addPage(issueId, tpl, after === "end" ? null : Number(after));

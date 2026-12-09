@@ -35,13 +35,13 @@ export function NewTemplateForm({ sections }: { sections: string[] }) {
   const [start, setStart] = useState<"starter" | "blank">("starter");
   if (!open)
     return (
-      <button className="rounded bg-[#1d2b4f] px-3 py-1.5 text-sm font-semibold text-white" onClick={() => setOpen(true)}>
+      <button className="rounded bg-[#1b365d] px-3 py-1.5 text-sm font-semibold text-white" onClick={() => setOpen(true)}>
         + New template
       </button>
     );
   return (
     <form
-      className="w-full rounded-lg border bg-white p-4 text-sm"
+      className="w-full card p-4 text-sm"
       onSubmit={(e) => {
         e.preventDefault();
         run(async () => {
@@ -51,7 +51,7 @@ export function NewTemplateForm({ sections }: { sections: string[] }) {
       }}
     >
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold">New layout template</h2>
+        <h2 className="font-bold text-primary">New layout template</h2>
         <button type="button" className="text-neutral-500 underline" onClick={() => setOpen(false)}>Close</button>
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -79,7 +79,7 @@ export function NewTemplateForm({ sections }: { sections: string[] }) {
         </fieldset>
       </div>
       {error && <div className="mt-2 text-rose-700">{error}</div>}
-      <button disabled={pending} className="mt-3 rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50">
+      <button disabled={pending} className="mt-3 rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50">
         {pending ? "Creating…" : "Create and open the builder"}
       </button>
     </form>
@@ -160,7 +160,7 @@ export function SaveAsTemplate({ pageId, defaultName, free }: { pageId: string; 
     );
   if (!open)
     return (
-      <button className="rounded border bg-white px-3 py-1.5 text-sm font-medium hover:bg-neutral-50" onClick={() => setOpen(true)}>
+      <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 text-sm" onClick={() => setOpen(true)}>
         Save as template
       </button>
     );
@@ -173,7 +173,7 @@ export function SaveAsTemplate({ pageId, defaultName, free }: { pageId: string; 
       }}
     >
       <input aria-label="Template name" required value={name} onChange={(e) => setName(e.target.value)} className="w-64 rounded border px-2 py-1.5" />
-      <button disabled={pending} className="rounded bg-[#1d2b4f] px-3 py-1.5 font-semibold text-white disabled:opacity-50">
+      <button disabled={pending} className="rounded bg-[#1b365d] px-3 py-1.5 font-semibold text-white disabled:opacity-50">
         Save
       </button>
       <button type="button" className="text-neutral-500 underline" onClick={() => setOpen(false)}>Cancel</button>
@@ -192,7 +192,7 @@ export function StartFromBuiltIn({ baseKey, name, section }: { baseKey: string; 
   return (
     <div className="text-xs">
       <button
-        className="rounded border px-2 py-1 hover:bg-neutral-50 disabled:opacity-50"
+        className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1 disabled:opacity-50"
         disabled={pending}
         onClick={() => run(async () => router.push(`/templates/${await createTemplate({ name: `My ${name}`, section: section ?? undefined, start: "over", baseKey })}`))}
       >

@@ -53,45 +53,62 @@ export default async function StudioLayout({ children }: LayoutProps<"/">) {
     next: r.archivedAt || r.lockedAt ? null : nextOf(r.id),
   }));
 
+  const first = issues[0];
+  const editor = can(user.role, "pages.edit");
   const nav: NavItem[] = [
-    { group: "Production", label: "Issues & flatplan", href: "/issues" },
-    { group: "Production", label: "Templates", href: can(user.role, "issues.manage") ? "/templates" : null },
-    { group: "Production", label: "Deadlines", href: issues[0] ? `/issues/${issues[0].id}/schedule` : null },
-    { group: "Content & community", label: "Submissions", href: can(user.role, "pages.edit") ? "/submissions" : null },
-    { group: "Content & community", label: "Editorial desk", href: can(user.role, "pages.edit") ? "/editorial" : null },
-    { group: "Content & community", label: "Photo library", href: can(user.role, "pages.edit") ? "/photos" : null },
-    { group: "Content & community", label: "Members & directory", href: can(user.role, "members.manage") ? "/members" : null },
-    ...(can(user.role, "ads.manage") ? [{ group: "Publishing", label: "Advertisers & CRM", href: "/advertisers" }] : []),
-    ...(can(user.role, "budget.manage") ? [{ group: "Publishing", label: "Budget & printing", href: issues[0] ? `/issues/${issues[0].id}/budget` : null }] : []),
-    { group: "Publishing", label: "Preflight & export", href: issues[0] && can(user.role, "export") ? `/issues/${issues[0].id}/export` : null },
+    { label: "Issues & Flatplan", icon: "auto_stories", href: "/issues" },
+    { label: "Submissions & Intake", icon: "move_to_inbox", href: editor ? "/submissions" : null },
+    { label: "Editorial & Proofreading", icon: "edit_note", href: editor ? "/editorial" : null },
+    ...(can(user.role, "issues.manage") ? [{ label: "Page Editor & Templates", icon: "dashboard_customize", href: "/templates" }] : []),
+    ...(can(user.role, "ads.manage") ? [{ label: "Advertisers & CRM", icon: "campaign", href: "/advertisers" }] : []),
+    ...(can(user.role, "members.manage") ? [{ label: "Members & Directory", icon: "groups", href: "/members" }] : []),
+    ...(can(user.role, "export") ? [{ label: "Preflight & Press Export", icon: "print", href: first ? `/issues/${first.id}/export` : null }] : []),
+    ...(can(user.role, "team.manage") ? [{ label: "Settings & Brand Kit", icon: "settings", href: "/settings/brand" }] : []),
+    { label: "Deadlines", icon: "event", href: first ? `/issues/${first.id}/schedule` : null, more: true },
+    ...(editor ? [{ label: "Photo library", icon: "photo_library", href: "/photos", more: true }] : []),
+    ...(can(user.role, "budget.manage") ? [{ label: "Budget & printing", icon: "payments", href: first ? `/issues/${first.id}/budget` : null, more: true }] : []),
     ...(can(user.role, "team.manage")
       ? [
-          { group: "Settings", label: "Team & logins", href: "/team" },
-          { group: "Settings", label: "Brand kit", href: "/settings/brand" },
-          { group: "Settings", label: "Data export", href: "/settings/export" },
+          { label: "Team & logins", icon: "badge", href: "/team", more: true },
+          { label: "Data export", icon: "download", href: "/settings/export", more: true },
         ]
       : []),
-    ...(can(user.role, "pages.edit") || can(user.role, "ads.manage") ? [{ group: "Settings", label: "Activity log", href: "/activity" }] : []),
+    ...(editor || can(user.role, "ads.manage") ? [{ label: "Activity log", icon: "history", href: "/activity", more: true }] : []),
   ];
 
+  const menuItem = "flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-surface-low";
   return (
-    <div className="min-h-screen flex">
-      <aside className="print:hidden w-60 shrink-0 bg-[#1d2b4f] text-white flex flex-col sticky top-0 h-screen overflow-y-auto">
-        <Sidebar items={nav} orgName={user.org.name} />
-        <div className="mt-auto border-t border-white/10 p-4 text-sm">
-          <div className="font-semibold">{user.name}</div>
-          <div className="text-white/60">{ROLE_LABELS[user.role]}</div>
-          <div className="mt-2 flex gap-3">
-            <Link href="/account" className="text-white/80 hover:underline">Password</Link>
-            <form action={logout}>
-              <button className="text-white/80 hover:underline">Log out</button>
-            </form>
-          </div>
+    <div className="min-h-screen flex bg-surface">
+      <aside className="print:hidden w-72 shrink-0 bg-surface-low shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)] flex flex-col gap-4 sticky top-0 h-screen overflow-y-auto py-4">
+        <div className="flex items-center justify-between px-4">
+          <span className="text-xs font-bold uppercase tracking-[0.6px] text-ink-muted">Editorial desk</span>
+          <span className="rounded-sm bg-surface-high px-1.5 py-0.5 text-[11px] font-bold text-ink-muted">{ROLE_LABELS[user.role]}</span>
         </div>
+        <Sidebar items={nav} />
+        <Link href={can(user.role, "team.manage") ? "/settings/brand" : "/issues"} className="mx-2 mt-auto flex items-center gap-2 rounded-lg bg-surface-mid p-2 hover:bg-surface-high">
+          <span className="flex size-8 items-center justify-center rounded bg-surface-highest font-serif text-sm font-bold text-primary">अ</span>
+          <span className="leading-tight">
+            <span className="block text-sm font-bold text-primary">{user.org.name}</span>
+            <span className="block text-[11px] font-bold text-ink-muted">Noto Serif Devanagari · Mukta</span>
+          </span>
+        </Link>
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="contents print:hidden">
-          <TopBar issues={issues} canExport={can(user.role, "export")} />
+          <TopBar
+            issues={issues}
+            canExport={can(user.role, "export")}
+            orgName={user.org.name}
+            user={{ name: user.name, role: ROLE_LABELS[user.role] }}
+            menu={
+              <>
+                <Link href="/account" className={menuItem}>Change password</Link>
+                <form action={logout}>
+                  <button className={menuItem}>Log out</button>
+                </form>
+              </>
+            }
+          />
         </div>
         <main className="flex-1 min-w-0">{children}</main>
         <div className="contents print:hidden">

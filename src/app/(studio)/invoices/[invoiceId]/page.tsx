@@ -29,7 +29,7 @@ export default async function InvoicePage(props: PageProps<"/invoices/[invoiceId
     <div className="p-8">
       <Link href={`/issues/${issue.id}/ads`} className="text-sm text-neutral-500 hover:underline">← Ads & invoices</Link>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">
+        <h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">
           {paid ? "Receipt" : "Invoice"} {invoice.number}
         </h1>
         <span className={`rounded px-2 py-0.5 text-sm ${paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>
@@ -37,7 +37,7 @@ export default async function InvoicePage(props: PageProps<"/invoices/[invoiceId
         </span>
       </div>
       <div className="mt-4 flex flex-wrap gap-3 text-sm">
-        <a href={`/api/invoices/${invoice.id}/pdf`} className="rounded bg-[#8b1e2d] px-4 py-2 font-semibold text-white">
+        <a href={`/api/invoices/${invoice.id}/pdf`} className="rounded bg-primary-container px-4 py-2 font-semibold text-white">
           Download {paid ? "receipt" : "invoice"} PDF
         </a>
         {waPhone && (

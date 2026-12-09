@@ -9,6 +9,7 @@ import { loadIssue } from "@/lib/issue-data";
 import { DIRECTORY_PER_PAGE, directoryPagesNeeded } from "@/lib/members";
 import { PageThumb } from "@/components/PageThumb";
 import { AddMemberButton, AllLinksButton, GenerateDirectoryButton, ImportMembers, MemberRow, type MemberRowData } from "@/components/MembersTools";
+import { Icon } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
@@ -79,17 +80,18 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
     for (const [k, v] of [...p.entries()]) if (!v) p.delete(k);
     return `/members${p.size ? `?${p}` : ""}`;
   };
-  const chip = (active: boolean) => `rounded-full border px-3 py-1 ${active ? "border-[#1d2b4f] bg-[#1d2b4f] text-white" : "bg-white"}`;
+  const chip = (active: boolean) => `rounded-full border px-3 py-1 ${active ? "border-[#1b365d] bg-[#1b365d] text-white" : "bg-white"}`;
 
   return (
     <div className="space-y-6 p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
-          <h1 className="text-2xl font-semibold">Members & directory</h1>
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="groups" className="text-[14px]" />Members & township directory</div>
+<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Members & directory</h1>
           <p className="mt-1 text-sm text-neutral-600">Residents, their print consent, and the telephone directory pages built from them. Emergency contacts are kept here and never printed.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href="/api/members/csv" className="rounded border bg-white px-3 py-2 text-sm">Export CSV</a>
+          <a href="/api/members/csv" className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-2 text-sm">Export CSV</a>
           <AddMemberButton />
         </div>
       </div>
@@ -101,9 +103,9 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
           ["Opted out", all.length - optedIn.length, "kept, not printed"],
           ["Directory pages", pagesNeeded, `${DIRECTORY_PER_PAGE} per page, ${onLast} on the last`],
         ].map(([k, v, sub]) => (
-          <div key={k} className="rounded-lg border bg-white p-4">
+          <div key={k} className="card p-4">
             <dt className="text-xs uppercase tracking-wide text-neutral-500">{k}</dt>
-            <dd className="mt-1 text-2xl font-semibold">{v}</dd>
+            <dd className="mt-1 text-2xl font-bold text-primary">{v}</dd>
             <dd className="text-xs text-neutral-500">{sub}</dd>
           </div>
         ))}
@@ -115,7 +117,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
             {sector && <input type="hidden" name="sector" value={sector} />}
             {show !== "all" && <input type="hidden" name="show" value={show} />}
             <input name="q" defaultValue={q} placeholder="Search name, flat, mobile" aria-label="Search members" className="w-64 rounded border px-3 py-1.5" />
-            <button className="rounded border bg-white px-3 py-1.5">Search</button>
+            <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5">Search</button>
           </form>
           <nav className="flex flex-wrap gap-2 text-xs" aria-label="Filters">
             <Link href={filterHref({ sector: "" })} className={chip(!sector)}>All sectors</Link>
@@ -126,7 +128,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
             <Link href={filterHref({ show: show === "out" ? "" : "out" })} className={chip(show === "out")}>Opted out</Link>
             <Link href={filterHref({ show: show === "nophone" ? "" : "nophone" })} className={chip(show === "nophone")}>No mobile</Link>
           </nav>
-          <div className="overflow-x-auto rounded-lg border bg-white">
+          <div className="overflow-x-auto card">
             <table className="w-full text-sm" aria-label="Members">
               <thead className="bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
                 <tr>
@@ -154,8 +156,8 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
         </section>
 
         <aside className="space-y-4">
-          <div className="rounded-lg border bg-white p-4">
-            <h2 className="font-semibold">Directory in {issue ? `${issue.title} ${issue.year}` : "the issue"}</h2>
+          <div className="card p-4">
+            <h2 className="font-bold text-primary">Directory in {issue ? `${issue.title} ${issue.year}` : "the issue"}</h2>
             {issue ? (
               <>
                 <p className="mt-1 text-sm text-neutral-600">
@@ -176,8 +178,8 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
               <p className="mt-1 text-sm text-neutral-600">Create an issue to add directory pages.</p>
             )}
           </div>
-          <div className="rounded-lg border bg-white p-4">
-            <h2 className="font-semibold">Residents check their own details</h2>
+          <div className="card p-4">
+            <h2 className="font-bold text-primary">Residents check their own details</h2>
             <p className="mt-1 text-sm text-neutral-600">
               Each resident gets a private link for 30 days to fix their name, family and mobile, and say yes or no to printing. {selfUpdated} have answered so far.
             </p>
@@ -185,7 +187,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
               <AllLinksButton missing={missingLinks} />
             </div>
           </div>
-          <details className="rounded-lg border bg-white p-4">
+          <details className="card p-4">
             <summary className="cursor-pointer font-semibold">Import from CSV</summary>
             <div className="mt-3">
               <ImportMembers />

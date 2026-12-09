@@ -32,10 +32,10 @@ export function PreflightPanel({ issueId, checks, groups }: { issueId: string; c
   }
 
   return (
-    <section className="rounded-lg border bg-white p-5" aria-label="Preflight">
+    <section className="card p-5" aria-label="Preflight">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Preflight</h2>
+          <h2 className="text-lg font-bold text-primary">Preflight</h2>
           <p className={`mt-1 text-sm font-medium ${errors ? "text-rose-700" : warnings ? "text-amber-700" : "text-emerald-700"}`} role="status">
             {errors ? `${errors} to fix before print` : "Ready for print"}
             {warnings ? ` · ${warnings} warning${warnings === 1 ? "" : "s"}` : ""}
@@ -46,7 +46,7 @@ export function PreflightPanel({ issueId, checks, groups }: { issueId: string; c
             <option value="all">All checks</option>
             <option value="error">Only things to fix</option>
           </select>
-          <button onClick={runFull} disabled={busy} className="rounded border border-[#1d2b4f] px-3 py-1.5 font-medium text-[#1d2b4f] disabled:opacity-50">
+          <button onClick={runFull} disabled={busy} className="rounded border border-[#1b365d] px-3 py-1.5 text-[#1b365d] disabled:opacity-50">
             {busy ? "Checking every page…" : render ? "Run full check again" : "Run full check (fonts, text fit, image dpi)"}
           </button>
         </div>
@@ -80,7 +80,7 @@ export function PreflightPanel({ issueId, checks, groups }: { issueId: string; c
                         {c.message}
                       </span>
                       {c.href && (
-                        <Link href={c.href} className="text-xs text-[#1f5fa8] underline">Fix</Link>
+                        <Link href={c.href} className="text-xs text-[#006398] underline">Fix</Link>
                       )}
                     </li>
                   ))}
@@ -123,8 +123,8 @@ export function ReaderPanel(props: {
   const url = props.token ? `${props.origin}/read/${props.token}` : null;
   const wa = url ? `https://wa.me/?text=${encodeURIComponent(`${props.title} is out! Read the ${props.orgName} magazine online: ${url}`)}` : "";
   return (
-    <section className="rounded-lg border bg-white p-5" aria-label="Web reader">
-      <h2 className="text-lg font-semibold">Web reader</h2>
+    <section className="card p-5" aria-label="Web reader">
+      <h2 className="text-lg font-bold text-primary">Web reader</h2>
       <p className="mt-1 text-sm text-neutral-600">An unlisted page that flips like the magazine, on any phone. Print the QR code on the back cover or a poster at the gate.</p>
       {props.published && url ? (
         <div className="mt-4 flex flex-wrap items-start gap-5">
@@ -134,10 +134,10 @@ export function ReaderPanel(props: {
           )}
           <div className="min-w-0 flex-1 space-y-2 text-sm">
             <div className="font-medium text-emerald-800">● Online · {props.views} view{props.views === 1 ? "" : "s"}</div>
-            <a href={url} target="_blank" rel="noreferrer" className="block break-all text-[#1f5fa8] underline">{url}</a>
+            <a href={url} target="_blank" rel="noreferrer" className="block break-all text-[#006398] underline">{url}</a>
             <div className="flex flex-wrap gap-2">
               <button
-                className="rounded border px-2 py-1"
+                className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1"
                 onClick={async () => {
                   await navigator.clipboard.writeText(url);
                   setCopied(true);
@@ -146,9 +146,9 @@ export function ReaderPanel(props: {
               >
                 {copied ? "Copied" : "Copy link"}
               </button>
-              <a href={wa} target="_blank" rel="noreferrer" className="rounded border px-2 py-1 text-emerald-700">Share on WhatsApp</a>
+              <a href={wa} target="_blank" rel="noreferrer" className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1 text-emerald-700">Share on WhatsApp</a>
               {props.qr && (
-                <a href={props.qr} download={`${props.title}-QR.png`} className="rounded border px-2 py-1">Download QR</a>
+                <a href={props.qr} download={`${props.title}-QR.png`} className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1">Download QR</a>
               )}
             </div>
             {props.canPublish && (
@@ -183,7 +183,7 @@ export function ReaderPanel(props: {
         <div className="mt-4 text-sm">
           <p className="text-neutral-600">Not online yet. The telephone directory stays out of the online edition unless you turn it on.</p>
           {props.canPublish && (
-            <button disabled={pending} onClick={() => run(() => publishReader(props.issueId))} className="mt-2 rounded bg-[#1d2b4f] px-3 py-2 font-semibold text-white disabled:opacity-50">
+            <button disabled={pending} onClick={() => run(() => publishReader(props.issueId))} className="mt-2 rounded bg-[#1b365d] px-3 py-2 font-semibold text-white disabled:opacity-50">
               {pending ? "Publishing…" : props.token ? "Put back online" : "Publish online"}
             </button>
           )}

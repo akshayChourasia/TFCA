@@ -45,7 +45,7 @@ export default async function ReadPage(props: PageProps<"/read/[token]">) {
       title: p.title,
       node: hidden ? (
         <div className="flex h-full w-full flex-col items-center justify-center bg-[#fbf7ef] p-12 text-center" style={{ width: "210mm", height: "297mm" }}>
-          <div className="text-3xl font-semibold text-[#1d2b4f]">टेलीफोन डायरेक्टरी</div>
+          <div className="text-3xl font-semibold text-[#1b365d]">टेलीफोन डायरेक्टरी</div>
           <p className="mt-4 text-xl text-neutral-600">The telephone directory is only in the printed copy, to keep residents&apos; numbers private.</p>
         </div>
       ) : (

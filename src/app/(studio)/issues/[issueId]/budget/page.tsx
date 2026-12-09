@@ -7,6 +7,7 @@ import { can } from "@/lib/roles";
 import { budgetSummary } from "@/lib/budget";
 import { inr } from "@/lib/money";
 import { AddLineButtons, BudgetLineRow, NewPrintOrder, PrintOrderCard, type LineRow, type OrderRow } from "@/components/BudgetTools";
+import { Icon } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
@@ -64,24 +65,25 @@ export default async function BudgetPage(props: PageProps<"/issues/[issueId]/bud
 
   return (
     <div className="space-y-6 p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
           <Link href={`/issues/${issue.id}`} className="text-sm text-neutral-500 hover:underline">← Flatplan</Link>
-          <h1 className="mt-1 text-2xl font-semibold">Budget & printing</h1>
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="payments" className="text-[14px]" />Budget & printing</div>
+<h1 className="mt-1 font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Budget & printing</h1>
           <p className="mt-1 text-sm text-neutral-600">{issue.title} {issue.year}: what the issue costs, what comes in, and the print order to delivery.</p>
         </div>
-        <a href={`/api/issues/${issue.id}/budget`} className="rounded border bg-white px-3 py-1.5 text-sm font-medium">Export budget (CSV)</a>
+        <a href={`/api/issues/${issue.id}/budget`} className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 text-sm">Export budget (CSV)</a>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <section className="rounded-lg border bg-white p-4" aria-label="Costs">
+        <section className="card p-4" aria-label="Costs">
           <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Costs</div>
-          <div className="mt-1 text-2xl font-semibold">{inr(sum.expectedCost)}</div>
+          <div className="mt-1 text-2xl font-bold text-primary">{inr(sum.expectedCost)}</div>
           <div className="text-xs text-neutral-600">Planned {inr(sum.plannedCost)} · paid {inr(sum.paidCost)}</div>
         </section>
-        <section className="rounded-lg border bg-white p-4" aria-label="Income">
+        <section className="card p-4" aria-label="Income">
           <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Income</div>
-          <div className="mt-1 text-2xl font-semibold">{inr(sum.expectedIncome)}</div>
+          <div className="mt-1 text-2xl font-bold text-primary">{inr(sum.expectedIncome)}</div>
           <div className="text-xs text-neutral-600">Received {inr(sum.received)} · ads {inr(ads.booked)}</div>
         </section>
         <section className={`rounded-lg border p-4 ${sum.expectedBalance < 0 ? "border-rose-300 bg-rose-50" : "bg-white"}`} aria-label="Balance">
@@ -91,16 +93,16 @@ export default async function BudgetPage(props: PageProps<"/issues/[issueId]/bud
           </div>
           <div className="text-xs text-neutral-600">{sum.expectedBalance < 0 ? "Short once everything is paid" : "Left over once everything is paid and collected"} · cash in hand {signed(sum.cashBalance)}</div>
         </section>
-        <section className="rounded-lg border bg-white p-4" aria-label="Cost per copy">
+        <section className="card p-4" aria-label="Cost per copy">
           <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">Cost per copy</div>
-          <div className="mt-1 text-2xl font-semibold">{sum.costPerCopy !== null ? inr(sum.costPerCopy) : "—"}</div>
+          <div className="mt-1 text-2xl font-bold text-primary">{sum.costPerCopy !== null ? inr(sum.costPerCopy) : "—"}</div>
           <div className="text-xs text-neutral-600">{sum.copies ? `${sum.copies} copies on order` : "Add a print order with the number of copies"}</div>
         </section>
       </div>
 
       <section className="space-y-3" aria-label="Print orders">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Print orders</h2>
+          <h2 className="text-lg font-bold text-primary">Print orders</h2>
           <NewPrintOrder issueId={issue.id} copiesHint={null} />
         </div>
         {orderRows.length === 0 && <p className="text-sm text-neutral-500">No print order yet. Ask two or three presses for quotes and add each one here.</p>}
@@ -110,8 +112,8 @@ export default async function BudgetPage(props: PageProps<"/issues/[issueId]/bud
       </section>
 
       <section className="space-y-2" aria-label="Costs table">
-        <h2 className="text-lg font-semibold">Costs</h2>
-        <div className="overflow-x-auto rounded-lg border bg-white">
+        <h2 className="text-lg font-bold text-primary">Costs</h2>
+        <div className="overflow-x-auto card">
           <table className="w-full text-sm">
             {head}
             <tbody className="divide-y">
@@ -141,15 +143,15 @@ export default async function BudgetPage(props: PageProps<"/issues/[issueId]/bud
       </section>
 
       <section className="space-y-2" aria-label="Income table">
-        <h2 className="text-lg font-semibold">Income</h2>
-        <div className="overflow-x-auto rounded-lg border bg-white">
+        <h2 className="text-lg font-bold text-primary">Income</h2>
+        <div className="overflow-x-auto card">
           <table className="w-full text-sm">
             {head}
             <tbody className="divide-y">
               <tr className="bg-sky-50/50 text-neutral-700">
                 <td className="px-3 py-2">Advertising</td>
                 <td className="px-3 py-2">
-                  {bookings.length} {bookings.length === 1 ? "ad" : "ads"} booked{canAds && <> · <Link href={`/advertisers?issue=${issue.id}`} className="text-[#1f5fa8] underline">open CRM</Link></>}
+                  {bookings.length} {bookings.length === 1 ? "ad" : "ads"} booked{canAds && <> · <Link href={`/advertisers?issue=${issue.id}`} className="text-[#006398] underline">open CRM</Link></>}
                 </td>
                 <td className="px-3 py-2" />
                 <td className="px-3 py-2 text-right">{inr(ads.booked)}</td>

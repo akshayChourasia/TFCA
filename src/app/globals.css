@@ -5,21 +5,105 @@
 @import "@fontsource/mukta/400.css";
 @import "@fontsource/mukta/600.css";
 @import "@fontsource/mukta/800.css";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+@import "@fontsource/noto-serif/400.css";
+@import "@fontsource/noto-serif/700.css";
+@import "material-symbols/outlined.css";
 @import "../styles/magazine.css";
 
+/* Design tokens from the TFCA Framework Figma file. */
 :root {
-  --background: #f6f5f2;
-  --foreground: #1d1d1f;
+  --background: #f8f9ff;
+  --foreground: #0b1c30;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Mukta", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Mukta", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Noto Serif", "Noto Serif Devanagari", ui-serif, Georgia, serif;
+
+  /* Surfaces, darkest text to lightest fill. */
+  --color-primary: #002046;
+  --color-primary-container: #1b365d;
+  --color-secondary: #006398;
+  --color-secondary-container: #5bb8fe;
+  --color-tertiary: #eb851c;
+  --color-tertiary-fixed: #ffdcc3;
+  --color-surface: #f8f9ff;
+  --color-surface-low: #eff4ff;
+  --color-surface-mid: #e5eeff;
+  --color-surface-high: #dce9ff;
+  --color-surface-highest: #d3e4fe;
+  --color-ink: #0b1c30;
+  --color-ink-muted: #44474e;
+  --color-outline: #74777f;
+  --color-outline-variant: #c4c6cf;
+  --color-danger: #ba1a1a;
+  --color-danger-container: #ffdad6;
+
+  /* Greys take the Figma blue-grey cast so every screen shares one palette. */
+  --color-neutral-50: #f8f9ff;
+  --color-neutral-100: #eff4ff;
+  --color-neutral-200: #dde4f0;
+  --color-neutral-300: #c4c6cf;
+  --color-neutral-400: #8e9099;
+  --color-neutral-500: #74777f;
+  --color-neutral-600: #5b5e66;
+  --color-neutral-700: #44474e;
+  --color-neutral-800: #263248;
+  --color-neutral-900: #0b1c30;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop {
+    border-color: #dde4f0;
+  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+.icon {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: "liga";
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 20;
+  user-select: none;
+}
+.icon-fill {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 20;
+}
+
+/* Card used across screens: white, 8px radius, soft shadow. Utilities still override it. */
+@layer components {
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid rgb(196 198 207 / 0.35);
+    box-shadow: 0 1px 3px 0 rgb(11 28 48 / 0.05), 0 1px 2px -1px rgb(11 28 48 / 0.04);
+  }
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #006398;
 }

@@ -8,6 +8,7 @@ import { readOnlyReason } from "@/lib/issue-state";
 import { TEMPLATES, templateByKey } from "@/templates";
 import { PageThumb } from "@/components/PageThumb";
 import { NewTemplateForm, StartFromBuiltIn, TemplateCardActions } from "@/components/TemplateTools";
+import { Icon } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
@@ -51,9 +52,10 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/templa
 
   return (
     <div className="p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
-          <h1 className="text-2xl font-semibold">Templates</h1>
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="dashboard_customize" className="text-[14px]" />Page editor & template studio</div>
+<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Templates</h1>
           <p className="mt-1 text-sm text-neutral-600">
             Page designs for your magazine. Build your own, save any page as a template, and apply one to many pages at once.
           </p>
@@ -64,18 +66,18 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/templa
       <div className="mt-6 flex flex-wrap items-center gap-4 border-b text-sm">
         <nav className="flex gap-1" aria-label="Template views">
           {VIEWS.map((v) => (
-            <Link key={v.key} href={link({ view: v.key === "all" ? "" : v.key })} className={`px-3 py-2 ${view === v.key ? "border-b-2 border-[#1d2b4f] font-semibold" : "text-neutral-600"}`}>
+            <Link key={v.key} href={link({ view: v.key === "all" ? "" : v.key })} className={`px-3 py-2 ${view === v.key ? "border-b-2 border-[#1b365d] font-semibold" : "text-neutral-600"}`}>
               {v.label}
               {v.key === "custom" ? ` (${custom.filter((c) => !c.archivedAt).length})` : v.key === "archived" ? ` (${custom.filter((c) => c.archivedAt).length})` : ""}
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex flex-wrap gap-1 pb-1.5">
-          <Link href={link({ section: "" })} className={`rounded-full border px-2.5 py-0.5 text-xs ${!section ? "border-[#1d2b4f] bg-[#1d2b4f] text-white" : "bg-white"}`}>
+          <Link href={link({ section: "" })} className={`rounded-full border px-2.5 py-0.5 text-xs ${!section ? "border-[#1b365d] bg-[#1b365d] text-white" : "bg-white"}`}>
             Any section
           </Link>
           {sections.map((s) => (
-            <Link key={s} href={link({ section: s })} className={`rounded-full border px-2.5 py-0.5 text-xs ${section === s ? "border-[#1d2b4f] bg-[#1d2b4f] text-white" : "bg-white"}`}>
+            <Link key={s} href={link({ section: s })} className={`rounded-full border px-2.5 py-0.5 text-xs ${section === s ? "border-[#1b365d] bg-[#1b365d] text-white" : "bg-white"}`}>
               {s}
             </Link>
           ))}
@@ -84,7 +86,7 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/templa
 
       <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-4">
         {customShown.map((t) => (
-          <article key={t.id} className="flex flex-col rounded-lg border bg-white p-3" aria-label={t.name}>
+          <article key={t.id} className="flex flex-col card p-3" aria-label={t.name}>
             <Link href={`/templates/${t.id}`} className="mx-auto block">
               <PageThumb
                 widthPx={180}

@@ -49,7 +49,7 @@ export function ProofForm({ token }: { token: string }) {
           </>
         ) : (
           <>
-            <button disabled={pending} onClick={() => send("changes")} className="flex-1 rounded bg-[#1d2b4f] px-4 py-2.5 font-semibold text-white disabled:opacity-50">
+            <button disabled={pending} onClick={() => send("changes")} className="flex-1 rounded bg-[#1b365d] px-4 py-2.5 font-semibold text-white disabled:opacity-50">
               Send changes
             </button>
             <button disabled={pending} onClick={() => setChanges(false)} className="rounded border px-4 py-2.5">Back</button>

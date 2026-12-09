@@ -2,6 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { can } from "@/lib/roles";
+import { Icon } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
@@ -16,14 +17,15 @@ export default async function ExportAllPage() {
   });
   return (
     <div className="max-w-3xl space-y-5 p-8">
-      <div>
-        <h1 className="text-2xl font-semibold">Full data export</h1>
+      <div className="rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+        <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="download" className="text-[14px]" />Data export</div>
+<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Full data export</h1>
         <p className="mt-1 text-sm text-neutral-600">
           Everything {user.org.name} has in the studio, in one ZIP file you keep. Useful as a yearly backup, when handing over to a new team, or to move to another tool.
         </p>
       </div>
-      <section className="rounded-lg border bg-white p-5 text-sm">
-        <h2 className="font-semibold">What&apos;s inside</h2>
+      <section className="card p-5 text-sm">
+        <h2 className="font-bold text-primary">What&apos;s inside</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-neutral-700">
           <li>
             <strong>Spreadsheets</strong> (CSV, opens in Excel or Google Sheets): members, entries, advertisers, bookings, invoices, budget, print orders, deadlines, team, activity.
@@ -38,7 +40,7 @@ export default async function ExportAllPage() {
         <p className="mt-3 text-neutral-600">
           Left out on purpose: passwords, login sessions and private link codes. The file has residents&apos; phone numbers and emergency contacts, so store it somewhere safe.
         </p>
-        <a href="/api/export/all" className="mt-4 inline-block rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white" download>
+        <a href="/api/export/all" className="mt-4 inline-block rounded bg-[#1b365d] px-4 py-2 font-semibold text-white" download>
           Download full export (ZIP)
         </a>
         <p className="mt-2 text-xs text-neutral-500" role="status">

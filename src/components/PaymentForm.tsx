@@ -14,7 +14,7 @@ export function PaymentForm({ invoiceId, paid }: { invoiceId: string; paid: bool
 
   if (paid) {
     return (
-      <div className="rounded-lg border bg-white p-4 text-sm">
+      <div className="card p-4 text-sm">
         <div className="font-semibold">Payment recorded</div>
         <button
           className="mt-2 text-rose-700 underline disabled:opacity-50"
@@ -30,7 +30,7 @@ export function PaymentForm({ invoiceId, paid }: { invoiceId: string; paid: bool
   }
   return (
     <form
-      className="rounded-lg border bg-white p-4 text-sm space-y-3"
+      className="card p-4 text-sm space-y-3"
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);

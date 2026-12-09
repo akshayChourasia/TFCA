@@ -40,7 +40,7 @@ export function ExportPanel({ issueId, canOverride }: { issueId: string; canOver
         <button
           onClick={() => run("print")}
           disabled={!!busy}
-          className="flex-1 rounded bg-[#8b1e2d] px-3 py-2 font-semibold text-white disabled:opacity-50"
+          className="flex-1 rounded bg-primary-container px-3 py-2 font-semibold text-white disabled:opacity-50"
           title="CMYK PDF/X with 3 mm bleed, for the printer"
         >
           {busy === "print" ? "Preparing…" : "Print PDF (for printer)"}
@@ -48,7 +48,7 @@ export function ExportPanel({ issueId, canOverride }: { issueId: string; canOver
         <button
           onClick={() => run("digital")}
           disabled={!!busy}
-          className="flex-1 rounded border border-[#1d2b4f] px-3 py-2 font-semibold text-[#1d2b4f] disabled:opacity-50"
+          className="flex-1 rounded border border-[#1b365d] px-3 py-2 font-semibold text-[#1b365d] disabled:opacity-50"
           title="Small RGB PDF for WhatsApp"
         >
           {busy === "digital" ? "Preparing…" : "Digital PDF (WhatsApp)"}
