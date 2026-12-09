@@ -12,7 +12,7 @@ export const article: TemplateDef = {
     { key: "author", label: "Author", type: "text" },
     { key: "image", label: "Image", type: "image" },
     { key: "columns", label: "Columns", type: "select", options: [{ value: "2", label: "Two columns" }, { value: "1", label: "One column" }] },
-    { key: "body", label: "Text", type: "textarea", rows: 16, help: "Blank line = new paragraph · ## Sub-heading · > Pull quote · - Bullet" },
+    { key: "body", label: "Text", type: "textarea", rows: 16, help: "Blank line = new paragraph · ## Sub-heading · > Pull quote · - Bullet · | Poem line" },
   ],
   defaults: { title: "", author: "", image: "", columns: "2", body: "" },
   titleOf: (d) => str(d, "title") || "Article",
