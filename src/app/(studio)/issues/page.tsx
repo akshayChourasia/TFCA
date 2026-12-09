@@ -4,7 +4,8 @@ import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { can } from "@/lib/roles";
 import { ISSUE_STATUS_LABELS, trashDaysLeft } from "@/lib/issue-state";
-import { IssueRowActions } from "@/components/IssueActions";
+import { DeleteIssueTemplate, IssueRowActions } from "@/components/IssueActions";
+import { plansFor } from "@/lib/issue-plans";
 import { createIssue } from "../actions";
 import { purgeExpiredTrash } from "../issue-actions";
 import { Icon } from "@/components/Shell";
@@ -40,6 +41,8 @@ export default async function IssuesPage(props: PageProps<"/issues">) {
   const inView = (r: (typeof all)[number]): View => (r.deletedAt ? "trash" : r.archivedAt ? "archive" : "active");
   const rows = all.filter((r) => inView(r) === view);
   const counts = Object.fromEntries((Object.keys(VIEWS) as View[]).map((v) => [v, all.filter((r) => inView(r) === v).length]));
+  const builtIn = plansFor(org.slug);
+  const saved = await db.query.issueTemplates.findMany({ where: eq(schema.issueTemplates.orgId, org.id), orderBy: desc(schema.issueTemplates.createdAt) });
   const perms = { manage: can(user.role, "issues.manage"), admin: can(user.role, "team.manage") };
 
   return (
@@ -99,10 +102,60 @@ export default async function IssuesPage(props: PageProps<"/issues">) {
           Edition
           <input name="editionLabel" placeholder="द्वितीय संस्करण" className="mt-1 w-full rounded border px-3 py-2" />
         </label>
+        <label className="sm:col-span-4 text-sm">
+          Start from
+          <select name="plan" defaultValue="" className="mt-1 w-full rounded border px-3 py-2">
+            <option value="">Blank: cover, contents, team and one story (4 pages)</option>
+            <optgroup label="Issue templates">
+              {builtIn.map((p) => (
+                <option key={p.key} value={p.key}>
+                  {p.name}
+                </option>
+              ))}
+              {saved.map((t) => (
+                <option key={t.id} value={`saved:${t.id}`}>
+                  {t.name} ({t.pages.length} pages)
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
         <button className="sm:col-span-4 justify-self-start rounded bg-primary-container px-4 py-2 text-white font-semibold">
           Create issue
         </button>
       </form>
+      )}
+
+      {view === "active" && can(user.role, "issues.manage") && (
+        <section className="mt-6 card p-5" aria-label="Issue templates">
+          <h2 className="flex items-center gap-2 text-base font-bold text-primary">
+            <Icon name="library_books" className="text-[18px] text-secondary" />
+            Issue templates
+          </h2>
+          <p className="mt-1 text-sm text-neutral-600">
+            A whole page plan a new issue can start from. Save any issue as one with &quot;Save as issue template&quot; above.
+          </p>
+          <ul className="mt-3 divide-y text-sm">
+            {builtIn.map((p) => (
+              <li key={p.key} className="flex items-start justify-between gap-4 py-2">
+                <div>
+                  <div className="font-semibold">{p.name}</div>
+                  <div className="text-neutral-600">{p.description}</div>
+                </div>
+                <span className="shrink-0 rounded-sm bg-surface-high px-1.5 py-0.5 text-[11px] font-bold text-ink-muted">Built-in · {p.pages.length} pages</span>
+              </li>
+            ))}
+            {saved.map((t) => (
+              <li key={t.id} className="flex items-start justify-between gap-4 py-2">
+                <div>
+                  <div className="font-semibold">{t.name}</div>
+                  <div className="text-neutral-600">{t.description}</div>
+                </div>
+                <DeleteIssueTemplate id={t.id} name={t.name} />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

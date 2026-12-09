@@ -92,6 +92,13 @@
       "when": 1796828253286,
       "tag": "0012_deadlines",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796841146098,
+      "tag": "0013_issue_templates",
+      "breakpoints": true
     }
   ]
 }
