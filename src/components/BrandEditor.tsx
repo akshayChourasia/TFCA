@@ -33,7 +33,7 @@ export function BrandEditor({ initial, samples, ctx }: { initial: Form; samples:
   return (
     <div className="grid gap-6 xl:grid-cols-[480px_1fr]">
       <form
-        className="space-y-5 rounded-lg border bg-white p-5 text-sm"
+        className="space-y-5 card p-5 text-sm"
         onSubmit={(e) => {
           e.preventDefault();
           start(async () => {
@@ -152,7 +152,7 @@ export function BrandEditor({ initial, samples, ctx }: { initial: Form; samples:
           ))}
         </fieldset>
         <div className="flex items-center gap-3">
-          <button disabled={pending || !changed} className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50">
+          <button disabled={pending || !changed} className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50">
             {pending ? "Saving…" : "Save brand kit"}
           </button>
           {changed && (

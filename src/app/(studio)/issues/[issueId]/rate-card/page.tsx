@@ -27,7 +27,7 @@ export default async function RateCardPage(props: PageProps<"/issues/[issueId]/r
       <div className="mb-4 flex justify-end print:hidden">
         <PrintButton label="Print or save as PDF" />
       </div>
-      <article className="mx-auto max-w-2xl rounded-lg border bg-white p-10 print:border-0 print:p-6">
+      <article className="mx-auto max-w-2xl card p-10 print:border-0 print:p-6">
         <div className="text-xs font-semibold uppercase tracking-widest text-[#8b1e2d]">{org.name}</div>
         <h1 className="mt-1 font-serif text-3xl font-bold">
           {issue.title} {issue.year}

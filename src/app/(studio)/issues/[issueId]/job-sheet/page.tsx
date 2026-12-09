@@ -48,7 +48,7 @@ export default async function JobSheetPage(props: PageProps<"/issues/[issueId]/j
       <div className="mb-4 flex justify-end gap-2 print:hidden">
         <PrintButton label="Print or save as PDF" />
       </div>
-      <article className="mx-auto max-w-3xl rounded-lg border bg-white p-10 text-sm print:border-0 print:p-6" aria-label="Job sheet">
+      <article className="mx-auto max-w-3xl card p-10 text-sm print:border-0 print:p-6" aria-label="Job sheet">
         <div className="flex items-start justify-between gap-6">
           <div>
             <div className="text-xs font-semibold uppercase tracking-widest text-[#8b1e2d]">{org.name}</div>
@@ -69,7 +69,7 @@ export default async function JobSheetPage(props: PageProps<"/issues/[issueId]/j
 
         <section className="mt-6 grid gap-6 sm:grid-cols-2">
           <div>
-            <h2 className="font-semibold">Printer</h2>
+            <h2 className="font-bold text-primary">Printer</h2>
             <p className="mt-1">
               {order?.printer ?? "Not chosen yet"}
               {order?.contactName ? <><br />{order.contactName}</> : null}
@@ -78,7 +78,7 @@ export default async function JobSheetPage(props: PageProps<"/issues/[issueId]/j
             {order && <p className="mt-1 text-neutral-600">Status: {order.status === "cancelled" ? "Cancelled" : stepLabel(order.status)} · Delivery by {day(order.dueOn)}</p>}
           </div>
           <div>
-            <h2 className="font-semibold">Magazine team</h2>
+            <h2 className="font-bold text-primary">Magazine team</h2>
             <p className="mt-1">
               {user.name}
               <br />

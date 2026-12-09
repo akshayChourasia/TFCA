@@ -28,7 +28,7 @@ export function UploadPhotos() {
   const router = useRouter();
   return (
     <div className="text-sm">
-      <label className="cursor-pointer rounded bg-[#1d2b4f] px-3 py-2 font-semibold text-white">
+      <label className="cursor-pointer rounded bg-[#1b365d] px-3 py-2 font-semibold text-white">
         {busy ?? "Upload photos"}
         <input
           type="file"
@@ -75,7 +75,7 @@ export function PhotoDetail({ photo }: { photo: PhotoView }) {
       }
     });
   return (
-    <div className="space-y-3 rounded-lg border bg-white p-4 text-sm" aria-label="Photo details" role="region">
+    <div className="space-y-3 card p-4 text-sm" aria-label="Photo details" role="region">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={photo.url} alt={photo.caption ?? ""} className="max-h-72 w-full rounded bg-neutral-100 object-contain" />
       <div>
@@ -99,7 +99,7 @@ export function PhotoDetail({ photo }: { photo: PhotoView }) {
           <ul className="mt-1 space-y-0.5">
             {photo.usedOn.map((u, i) => (
               <li key={i}>
-                {u.pageId ? <Link href={`/issues/${u.issueId}/pages/${u.pageId}`} className="text-[#1f5fa8] underline">{u.label}</Link> : u.label}
+                {u.pageId ? <Link href={`/issues/${u.issueId}/pages/${u.pageId}`} className="text-[#006398] underline">{u.label}</Link> : u.label}
               </li>
             ))}
           </ul>
@@ -128,7 +128,7 @@ export function PhotoDetail({ photo }: { photo: PhotoView }) {
             <input value={tags} onChange={(e) => setTags(e.target.value)} placeholder="holi, sports day, 2027" className="mt-1 block w-full rounded border px-2 py-1.5" />
           </label>
           <div className="flex items-center justify-between gap-2">
-            <button disabled={pending} className="rounded bg-[#1d2b4f] px-3 py-1.5 font-semibold text-white disabled:opacity-50">Save</button>
+            <button disabled={pending} className="rounded bg-[#1b365d] px-3 py-1.5 font-semibold text-white disabled:opacity-50">Save</button>
             <a href={photo.url} download={photo.fileName} className="text-xs underline">Download original</a>
             <button
               type="button"
@@ -178,7 +178,7 @@ export function PhotoPicker({ onPick, onClose }: { onPick: (url: string) => void
           <ul className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2">
             {list.map((p) => (
               <li key={p.id}>
-                <button className="block w-full overflow-hidden rounded border text-left hover:ring-2 hover:ring-[#1d2b4f]" onClick={() => onPick(p.url)} aria-label={`Use ${p.label}`}>
+                <button className="block w-full overflow-hidden rounded border text-left hover:ring-2 hover:ring-[#1b365d]" onClick={() => onPick(p.url)} aria-label={`Use ${p.label}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.url} alt="" className="aspect-[4/3] w-full object-cover" />
                   <div className="truncate px-1.5 py-1 text-xs">{p.label}</div>

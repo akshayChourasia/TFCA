@@ -53,7 +53,7 @@ export default async function AdsPage(props: PageProps<"/issues/[issueId]/ads">)
   return (
     <div className="p-8 max-w-6xl">
       <Link href={`/issues/${issue.id}`} className="text-sm text-neutral-500 hover:underline">← Flatplan</Link>
-      <h1 className="text-2xl font-semibold mt-1">
+      <h1 className="mt-1 font-serif text-3xl font-bold tracking-[-0.5px] text-primary">
         Ads & invoices · {issue.title} {issue.year}
       </h1>
 
@@ -64,7 +64,7 @@ export default async function AdsPage(props: PageProps<"/issues/[issueId]/ads">)
           ["Received", inr(received), "recorded payments"],
           ["Outstanding", inr(billed - received), "invoiced, not paid"],
         ].map(([label, value, sub]) => (
-          <div key={label} className="rounded-lg border bg-white p-4">
+          <div key={label} className="card p-4">
             <div className="text-xs uppercase tracking-wide text-neutral-500">{label}</div>
             <div className={`text-xl font-semibold ${label === "Outstanding" && billed - received > 0 ? "text-rose-700" : ""}`}>{value}</div>
             <div className="text-xs text-neutral-500">{sub}</div>
@@ -73,7 +73,7 @@ export default async function AdsPage(props: PageProps<"/issues/[issueId]/ads">)
       </div>
 
       <section className="mt-8">
-        <h2 className="font-semibold">Rate card</h2>
+        <h2 className="font-bold text-primary">Rate card</h2>
         <RateCardEditor
           issueId={issue.id}
           rates={SLOTS.map((s) => ({ slot: s, label: SLOT_LABELS[s], priceInr: rates.find((r) => r.slot === s)?.priceInr ?? null }))}
@@ -81,7 +81,7 @@ export default async function AdsPage(props: PageProps<"/issues/[issueId]/ads">)
       </section>
 
       <section className="mt-8">
-        <h2 className="font-semibold">Bookings</h2>
+        <h2 className="font-bold text-primary">Bookings</h2>
         <NewBookingForm
           issueId={issue.id}
           advertisers={advertisers.map((a) => ({ id: a.id, name: a.businessName }))}

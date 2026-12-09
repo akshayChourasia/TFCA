@@ -12,6 +12,7 @@ import { stepLabel } from "@/lib/budget";
 import { ExportPanel } from "@/components/ExportPanel";
 import { PreflightPanel, ReaderPanel } from "@/components/ExportTools";
 import { LockPanel } from "@/components/IssueActions";
+import { Icon } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
@@ -39,9 +40,10 @@ export default async function ExportPage(props: PageProps<"/issues/[issueId]/exp
 
   return (
     <div className="space-y-6 p-8">
-      <div>
+      <div className="rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <Link href={`/issues/${issue.id}`} className="text-sm text-neutral-500 hover:underline">← Flatplan</Link>
-        <h1 className="mt-1 text-2xl font-semibold">Preflight & export · {title}</h1>
+        <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="print" className="text-[14px]" />Preflight & press export</div>
+<h1 className="mt-1 font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Preflight & export · {title}</h1>
         <p className="mt-1 text-sm text-neutral-600">
           Check everything, then send the print PDF and job sheet to the press, and put the issue online for WhatsApp and the QR code.
         </p>
@@ -49,13 +51,13 @@ export default async function ExportPage(props: PageProps<"/issues/[issueId]/exp
       <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
         <PreflightPanel issueId={issue.id} checks={checks} groups={CHECK_GROUPS} />
         <div className="space-y-6">
-          <section className="rounded-lg border bg-white p-5" aria-label="Export PDFs">
-            <h2 className="text-lg font-semibold">PDFs</h2>
+          <section className="card p-5" aria-label="Export PDFs">
+            <h2 className="text-lg font-bold text-primary">PDFs</h2>
             <p className="mt-1 mb-3 text-sm text-neutral-600">Print: CMYK PDF/X-3 with 3 mm bleed for the printer. Digital: a smaller RGB PDF for WhatsApp.</p>
             <ExportPanel issueId={issue.id} canOverride={can(user.role, "export.override")} />
           </section>
-          <section className="rounded-lg border bg-white p-5" aria-label="Printer pack">
-            <h2 className="text-lg font-semibold">Printer pack</h2>
+          <section className="card p-5" aria-label="Printer pack">
+            <h2 className="text-lg font-bold text-primary">Printer pack</h2>
             <p className="mt-1 text-sm text-neutral-600">Send the press the print PDF with the job sheet: size, bleed, paper, binding, copies and the page list.</p>
             <div className="mt-3 text-sm">
               {order ? (

@@ -66,7 +66,7 @@ export function SelfUpdateForm({ token, initial }: { token: string; initial: Req
       </fieldset>
       {error && <div className="rounded bg-rose-50 px-3 py-2 text-rose-800" role="alert">{error}</div>}
       {saved && <div className="rounded bg-emerald-50 px-3 py-2 text-emerald-900" role="status">Saved. Thank you! / धन्यवाद!</div>}
-      <button disabled={pending} className="w-full rounded bg-[#1d2b4f] px-4 py-2.5 font-semibold text-white disabled:opacity-50">
+      <button disabled={pending} className="w-full rounded bg-[#1b365d] px-4 py-2.5 font-semibold text-white disabled:opacity-50">
         {pending ? "Saving…" : "Save my details / सेव करें"}
       </button>
     </form>

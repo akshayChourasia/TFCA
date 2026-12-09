@@ -53,7 +53,7 @@ export function DeadlineRow({ d, team, canEdit, issueTitle }: { d: DeadlineView;
   const msg = `Reminder for ${issueTitle}: “${d.title}” is due on ${prettyDate(d.dueOn)}.${d.notes ? ` ${d.notes}` : ""}`;
   const wa = `https://wa.me/${d.ownerPhone ? `91${d.ownerPhone.replace(/\D/g, "").slice(-10)}` : ""}?text=${encodeURIComponent(msg)}`;
   return (
-    <li className={`relative rounded-lg border bg-white p-3 text-sm ${pending ? "opacity-60" : ""}`} aria-label={d.title}>
+    <li className={`relative card p-3 text-sm ${pending ? "opacity-60" : ""}`} aria-label={d.title}>
       <span className={`absolute -left-[31px] top-4 h-3 w-3 rounded-full ring-4 ring-[var(--background)] ${DOT[d.label.tone]}`} aria-hidden />
       <div className="flex flex-wrap items-start gap-3">
         {canEdit && (
@@ -127,7 +127,7 @@ export function UsualScheduleForm({ issueId, defaultDelivery, compact }: { issue
   const [done, setDone] = useState<string | null>(null);
   return (
     <form
-      className="rounded-lg border bg-white p-4 text-sm"
+      className="card p-4 text-sm"
       onSubmit={(e) => {
         e.preventDefault();
         run(async () => {
@@ -136,13 +136,13 @@ export function UsualScheduleForm({ issueId, defaultDelivery, compact }: { issue
         });
       }}
     >
-      <h2 className="font-semibold">{compact ? "Fill in missing usual steps" : "Start from the usual schedule"}</h2>
+      <h2 className="font-bold text-primary">{compact ? "Fill in missing usual steps" : "Start from the usual schedule"}</h2>
       {!compact && <p className="mt-1 text-neutral-600">Entries close 45 days before delivery, ads 30, editing 25, proofs 18, printer 12. Change any date after.</p>}
       <label className="mt-2 block">
         Copies delivered on
         <input type="date" value={day} onChange={(e) => setDay(e.target.value)} className="mt-1 block rounded border px-2 py-1.5" />
       </label>
-      <button disabled={pending} className="mt-2 rounded bg-[#1d2b4f] px-3 py-1.5 font-semibold text-white disabled:opacity-50">
+      <button disabled={pending} className="mt-2 rounded bg-[#1b365d] px-3 py-1.5 font-semibold text-white disabled:opacity-50">
         {pending ? "Adding…" : "Add the usual schedule"}
       </button>
       {done && <div className="mt-2 text-emerald-800" role="status">{done}</div>}
@@ -156,7 +156,7 @@ export function AddDeadlineForm({ issueId, team, kinds, defaultDate }: { issueId
   const [v, setV] = useState({ title: "", kind: "custom", dueOn: defaultDate, ownerId: "", notes: "" });
   return (
     <form
-      className="space-y-2 rounded-lg border bg-white p-4 text-sm"
+      className="space-y-2 card p-4 text-sm"
       onSubmit={(e) => {
         e.preventDefault();
         run(async () => {
@@ -165,7 +165,7 @@ export function AddDeadlineForm({ issueId, team, kinds, defaultDate }: { issueId
         });
       }}
     >
-      <h2 className="font-semibold">Add a deadline</h2>
+      <h2 className="font-bold text-primary">Add a deadline</h2>
       <label className="block">
         What
         <input value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} placeholder="e.g. Cover photo shoot" className="mt-1 block w-full rounded border px-2 py-1.5" />
@@ -193,7 +193,7 @@ export function AddDeadlineForm({ issueId, team, kinds, defaultDate }: { issueId
           </select>
         </label>
       </div>
-      <button disabled={pending} className="rounded bg-[#1d2b4f] px-3 py-1.5 font-semibold text-white disabled:opacity-50">Add</button>
+      <button disabled={pending} className="rounded bg-[#1b365d] px-3 py-1.5 font-semibold text-white disabled:opacity-50">Add</button>
       {error && <div className="text-rose-700" role="alert">{error}</div>}
     </form>
   );

@@ -53,10 +53,10 @@ export function PipelineCard({ b, origin, orgName }: { b: CardBooking; origin: s
   const proofUrl = b.proofToken ? `${origin}/proof/${b.proofToken}` : null;
   const lowRes = b.dpi !== null && b.dpi < 250;
   return (
-    <li className={`rounded-lg border bg-white p-3 text-sm shadow-sm ${pending ? "opacity-60" : ""}`} aria-label={b.advertiser}>
+    <li className={`card p-3 text-sm shadow-sm ${pending ? "opacity-60" : ""}`} aria-label={b.advertiser}>
       <div className="flex items-start justify-between gap-2">
         <div className="font-semibold">{b.advertiser}</div>
-        {b.priceInr > 0 && <div className="shrink-0 text-xs font-semibold text-[#1f5fa8]">{inr(b.priceInr)}</div>}
+        {b.priceInr > 0 && <div className="shrink-0 text-xs font-semibold text-[#006398]">{inr(b.priceInr)}</div>}
       </div>
       <div className="mt-1 flex flex-wrap gap-1 text-[11px]">
         <span className="rounded bg-sky-100 px-1.5 py-0.5 text-sky-900">
@@ -147,7 +147,7 @@ export function PipelineCard({ b, origin, orgName }: { b: CardBooking; origin: s
             Note
             <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Spoke to owner, call after Diwali" className="mt-0.5 block w-full rounded border px-2 py-1" />
           </label>
-          <button className="rounded bg-[#1d2b4f] px-2 py-1 font-semibold text-white">Save</button>
+          <button className="rounded bg-[#1b365d] px-2 py-1 font-semibold text-white">Save</button>
         </form>
       )}
       {open === "proof" && (
@@ -170,7 +170,7 @@ export function PipelineCard({ b, origin, orgName }: { b: CardBooking; origin: s
               </div>
             </>
           ) : (
-            <button className="rounded bg-[#1d2b4f] px-2 py-1 font-semibold text-white" onClick={() => run(() => sendProof(b.id))}>
+            <button className="rounded bg-[#1b365d] px-2 py-1 font-semibold text-white" onClick={() => run(() => sendProof(b.id))}>
               Create proof link
             </button>
           )}
@@ -188,7 +188,7 @@ export function AdTargetEditor({ issueId, targetInr }: { issueId: string; target
   const [v, setV] = useState(targetInr?.toString() ?? "");
   if (!editing)
     return (
-      <button className="text-xs text-[#1f5fa8] underline" onClick={() => setEditing(true)}>
+      <button className="text-xs text-[#006398] underline" onClick={() => setEditing(true)}>
         {targetInr ? "Change target" : "Set a target"}
       </button>
     );
@@ -205,7 +205,7 @@ export function AdTargetEditor({ issueId, targetInr }: { issueId: string; target
     >
       ₹
       <input aria-label="Revenue target" type="number" min={0} step={1000} value={v} onChange={(e) => setV(e.target.value)} className="w-28 rounded border px-1.5 py-0.5" />
-      <button disabled={pending} className="rounded bg-[#1d2b4f] px-2 py-0.5 font-semibold text-white">Save</button>
+      <button disabled={pending} className="rounded bg-[#1b365d] px-2 py-0.5 font-semibold text-white">Save</button>
       {error && <span className="text-rose-700">{error}</span>}
     </form>
   );
@@ -219,13 +219,13 @@ export function NewDealForm({ issueId, advertisers, takenSlots }: { issueId: str
   const [stage, setStage] = useState<"lead" | "confirmed">("lead");
   if (!open)
     return (
-      <button className="rounded bg-[#1d2b4f] px-3 py-1.5 font-semibold text-white" onClick={() => setOpen(true)}>
+      <button className="rounded bg-[#1b365d] px-3 py-1.5 font-semibold text-white" onClick={() => setOpen(true)}>
         + New booking
       </button>
     );
   return (
     <form
-      className="flex w-full flex-wrap items-end gap-3 rounded-lg border bg-white p-3"
+      className="flex w-full flex-wrap items-end gap-3 card p-3"
       onSubmit={(e) => {
         e.preventDefault();
         run(async () => {
@@ -264,7 +264,7 @@ export function NewDealForm({ issueId, advertisers, takenSlots }: { issueId: str
               <option value="confirmed">Confirmed, slot reserved</option>
             </select>
           </label>
-          <button disabled={pending} className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50">
+          <button disabled={pending} className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50">
             Add
           </button>
         </>
@@ -282,7 +282,7 @@ export function BatchInvoicesButton({ issueId, count }: { issueId: string; count
   return (
     <span className="inline-flex items-center gap-2">
       <button
-        className="rounded border bg-white px-3 py-1.5 font-medium hover:bg-neutral-50 disabled:opacity-50"
+        className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 disabled:opacity-50"
         disabled={pending || count === 0}
         title={count === 0 ? "Every confirmed booking already has an invoice" : undefined}
         onClick={() =>

@@ -108,12 +108,12 @@ export function TemplateBuilder(props: {
         </div>
         <div className="flex items-center gap-2 text-sm">
           {layout && (
-            <div className="flex rounded-lg border bg-white p-1" role="group" aria-label="Canvas mode">
-              <button className={`rounded px-3 py-1 ${mode === "slots" ? "bg-[#1d2b4f] font-semibold text-white" : ""}`} onClick={() => setMode("slots")} aria-pressed={mode === "slots"}>
+            <div className="flex card p-1" role="group" aria-label="Canvas mode">
+              <button className={`rounded px-3 py-1 ${mode === "slots" ? "bg-[#1b365d] font-semibold text-white" : ""}`} onClick={() => setMode("slots")} aria-pressed={mode === "slots"}>
                 Design slots
               </button>
               <button
-                className={`rounded px-3 py-1 ${mode === "simulate" ? "bg-[#1d2b4f] font-semibold text-white" : ""}`}
+                className={`rounded px-3 py-1 ${mode === "simulate" ? "bg-[#1b365d] font-semibold text-white" : ""}`}
                 onClick={() => {
                   setMode("simulate");
                   setSelectedId(null);
@@ -127,7 +127,7 @@ export function TemplateBuilder(props: {
             </div>
           )}
           {dirty && <span className="text-xs text-amber-700">Unsaved changes</span>}
-          <button className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50" disabled={pending || !dirty} onClick={save}>
+          <button className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50" disabled={pending || !dirty} onClick={save}>
             Save template
           </button>
         </div>
@@ -137,7 +137,7 @@ export function TemplateBuilder(props: {
       <div className="grid items-start gap-4 xl:grid-cols-[250px_minmax(0,1fr)_320px]">
         {/* Left: details, palette, guides */}
         <div className="space-y-4 text-sm">
-          <section className="rounded-lg border bg-white p-4">
+          <section className="card p-4">
             <label className="block">
               Section
               <input value={section} onChange={(e) => edit(setSection)(e.target.value)} placeholder="Our people" className={input} />
@@ -162,14 +162,14 @@ export function TemplateBuilder(props: {
             )}
           </section>
           {layout ? (
-            <section className="rounded-lg border bg-white p-4" aria-label="Slots and pieces">
-              <h2 className="font-semibold">Slots and pieces</h2>
+            <section className="card p-4" aria-label="Slots and pieces">
+              <h2 className="font-bold text-primary">Slots and pieces</h2>
               <p className="text-xs text-neutral-500">Click to add. Slots are filled from each page&apos;s content.</p>
               <ul className="mt-2 space-y-1.5">
                 {PALETTE.map((p) => (
                   <li key={p.key}>
                     <button
-                      className="w-full rounded border px-2 py-1.5 text-left hover:border-[#1d2b4f] disabled:opacity-50"
+                      className="w-full rounded border px-2 py-1.5 text-left hover:border-[#1b365d] disabled:opacity-50"
                       disabled={mode === "simulate"}
                       onClick={() => {
                         const z = boxes.reduce((m, b) => Math.max(m, b.z ?? 0), 0) + 1;
@@ -186,7 +186,7 @@ export function TemplateBuilder(props: {
               </ul>
             </section>
           ) : (
-            <section className="rounded-lg border bg-white p-4 text-neutral-600">
+            <section className="card p-4 text-neutral-600">
               This preset keeps the built-in design with its fields filled in. To change the fields, edit any page made from it and save it as a template again.
             </section>
           )}
@@ -211,7 +211,7 @@ export function TemplateBuilder(props: {
         {/* Centre: canvas */}
         <div className="min-w-0 space-y-3">
           {layout && (
-            <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-white px-4 py-2 text-sm" aria-label="Fit capacity">
+            <div className="flex flex-wrap items-center gap-3 card px-4 py-2 text-sm" aria-label="Fit capacity">
               <span className="font-semibold">Fit capacity</span>
               <span>{bodyBoxes.length ? `about ${capacity} words of body text` : "Add a body text slot to see how much fits"}</span>
               {mode === "simulate" && sim && bodyBoxes.length > 0 && (
@@ -236,7 +236,7 @@ export function TemplateBuilder(props: {
         {/* Right: inspector, simulation, apply */}
         <div className="space-y-4 text-sm">
           {layout && mode === "slots" && (
-            <section className="rounded-lg border bg-white p-4" aria-label="Selected box">
+            <section className="card p-4" aria-label="Selected box">
               {selected ? (
                 <>
                   <BoxInspector
@@ -282,8 +282,8 @@ export function TemplateBuilder(props: {
           )}
 
           {layout && (
-            <section className="rounded-lg border bg-white p-4" aria-label="Try with real content">
-              <h2 className="font-semibold">Try with real content</h2>
+            <section className="card p-4" aria-label="Try with real content">
+              <h2 className="font-bold text-primary">Try with real content</h2>
               <p className="text-xs text-neutral-500">Fill the slots with a submission to check it fits before using the template.</p>
               <select className={input} value={simId} onChange={(e) => { setSimId(e.target.value); setMode("simulate"); }} disabled={!props.entries.length} aria-label="Submission to try">
                 {props.entries.map((e) => (
@@ -306,8 +306,8 @@ export function TemplateBuilder(props: {
             </section>
           )}
 
-          <section className="rounded-lg border bg-white p-4" aria-label="Apply to pages">
-            <h2 className="font-semibold">Apply to pages</h2>
+          <section className="card p-4" aria-label="Apply to pages">
+            <h2 className="font-bold text-primary">Apply to pages</h2>
             {!props.canApply ? (
               <p className="text-xs text-neutral-500">The current issue is read only, or there is no issue yet.</p>
             ) : (
@@ -335,7 +335,7 @@ export function TemplateBuilder(props: {
                     </li>
                   ))}
                 </ul>
-                <button className="mt-3 w-full rounded bg-[#1d2b4f] px-3 py-2 font-semibold text-white disabled:opacity-50" disabled={pending || chosen.length === 0} onClick={apply}>
+                <button className="mt-3 w-full rounded bg-[#1b365d] px-3 py-2 font-semibold text-white disabled:opacity-50" disabled={pending || chosen.length === 0} onClick={apply}>
                   {chosen.length ? `Apply to ${chosen.length} page${chosen.length === 1 ? "" : "s"}` : "Choose pages to apply to"}
                 </button>
               </>

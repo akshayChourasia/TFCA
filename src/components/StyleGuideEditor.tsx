@@ -23,8 +23,8 @@ export function StyleGuideEditor({ rules, canEdit }: { rules: StyleRule[]; canEd
   const input = "w-full rounded border px-2 py-1.5";
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-      <section className="rounded-lg border bg-white p-4 text-sm">
-        <h2 className="font-semibold">Township spellings</h2>
+      <section className="card p-4 text-sm">
+        <h2 className="font-bold text-primary">Township spellings</h2>
         <p className="mt-1 text-neutral-600">
           Whole words or phrases that should always be written one way, such as your township&apos;s name. &ldquo;Apply house style&rdquo; on the desk fixes them.
         </p>
@@ -71,7 +71,7 @@ export function StyleGuideEditor({ rules, canEdit }: { rules: StyleRule[]; canEd
               + Add spelling
             </button>
             <button
-              className="rounded bg-[#1d2b4f] px-4 py-1.5 font-semibold text-white disabled:opacity-50"
+              className="rounded bg-[#1b365d] px-4 py-1.5 font-semibold text-white disabled:opacity-50"
               disabled={pending}
               onClick={() =>
                 start(async () => {
@@ -100,8 +100,8 @@ export function StyleGuideEditor({ rules, canEdit }: { rules: StyleRule[]; canEd
         </ul>
       </section>
 
-      <section className="rounded-lg border bg-white p-4 text-sm">
-        <h2 className="font-semibold">Try it</h2>
+      <section className="card p-4 text-sm">
+        <h2 className="font-bold text-primary">Try it</h2>
         <textarea aria-label="Sample text" value={sample} onChange={(e) => setSample(e.target.value)} rows={5} className="mt-2 w-full rounded border p-2 font-serif" />
         <div className="mt-3 text-xs font-semibold text-neutral-500">Problems found</div>
         <div className="mt-1 whitespace-pre-wrap rounded bg-neutral-50 p-2 font-serif leading-7">

@@ -156,7 +156,7 @@ export function BudgetLineRow({ line }: { line: LineRow }) {
                   Reference
                   <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder="UPI ref, cheque no." className="mt-0.5 block rounded border px-1.5 py-1" />
                 </label>
-                <button className="rounded bg-[#1d2b4f] px-2 py-1 font-semibold text-white">Save</button>
+                <button className="rounded bg-[#1b365d] px-2 py-1 font-semibold text-white">Save</button>
                 <button type="button" className="underline" onClick={() => setPaying(false)}>Cancel</button>
               </form>
             )}
@@ -173,11 +173,11 @@ export function AddLineButtons({ issueId, kind, usual }: { issueId: string; kind
   const [added, setAdded] = useState<number | null>(null);
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
-      <button className="rounded border bg-white px-3 py-1.5 disabled:opacity-50" disabled={pending} onClick={() => run(() => addLine(issueId, kind))}>
+      <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 disabled:opacity-50" disabled={pending} onClick={() => run(() => addLine(issueId, kind))}>
         + Add {kind === "expense" ? "cost" : "income"} line
       </button>
       {usual && (
-        <button className="rounded border bg-white px-3 py-1.5 disabled:opacity-50" disabled={pending} onClick={() => run(async () => setAdded(await addUsualLines(issueId)))}>
+        <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 disabled:opacity-50" disabled={pending} onClick={() => run(async () => setAdded(await addUsualLines(issueId)))}>
           Add the usual lines
         </button>
       )}
@@ -263,7 +263,7 @@ function OrderForm({ initial, onSave, onCancel, pending }: { initial: Partial<Or
       <label>Copies delivered<input value={f.delivered} inputMode="numeric" onChange={(e) => set("delivered", e.target.value)} className={input} /></label>
       <label className="sm:col-span-3">Notes<input value={f.notes} onChange={(e) => set("notes", e.target.value)} className={input} /></label>
       <div className="flex items-center gap-2 sm:col-span-4">
-        <button disabled={pending} className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50">Save print order</button>
+        <button disabled={pending} className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50">Save print order</button>
         {onCancel && <button type="button" className="text-neutral-500 underline" onClick={onCancel}>Cancel</button>}
       </div>
     </form>
@@ -275,12 +275,12 @@ export function NewPrintOrder({ issueId, copiesHint }: { issueId: string; copies
   const [open, setOpen] = useState(false);
   if (!open)
     return (
-      <button className="rounded bg-[#1d2b4f] px-3 py-1.5 text-sm font-semibold text-white" onClick={() => setOpen(true)}>
+      <button className="rounded bg-[#1b365d] px-3 py-1.5 text-sm font-semibold text-white" onClick={() => setOpen(true)}>
         + New print order
       </button>
     );
   return (
-    <div className="rounded-lg border bg-white p-4">
+    <div className="card p-4">
       <h3 className="mb-3 font-semibold">New print order</h3>
       <OrderForm initial={{ copies: copiesHint ?? undefined }} pending={pending} onCancel={() => setOpen(false)} onSave={(v) => run(async () => { await createPrintOrder(issueId, v); setOpen(false); })} />
       {error && <div className="mt-2 text-sm text-rose-700">{error}</div>}
@@ -299,7 +299,7 @@ export function PrintOrderCard({ order, exportHref }: { order: OrderRow; exportH
   const late = !!order.dueOn && order.status !== "delivered" && !cancelled && order.dueOn < todayIST();
   const short = order.deliveredCopies !== null && order.copies > 0 && order.deliveredCopies < order.copies;
   return (
-    <article className={`rounded-lg border bg-white p-4 text-sm ${pending ? "opacity-60" : ""}`} aria-label={`Print order: ${order.printer}`}>
+    <article className={`card p-4 text-sm ${pending ? "opacity-60" : ""}`} aria-label={`Print order: ${order.printer}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 className="font-semibold">{order.printer}</h3>
@@ -330,7 +330,7 @@ export function PrintOrderCard({ order, exportHref }: { order: OrderRow; exportH
       ) : (
         <ol className="mt-3 grid grid-cols-4 gap-1 text-[11px] lg:grid-cols-8" aria-label="Steps">
           {PRINT_STEPS.map((s, i) => (
-            <li key={s.key} className={`rounded px-1.5 py-1 ${i <= at ? "bg-[#1d2b4f] text-white" : "bg-neutral-100 text-neutral-500"}`} aria-current={i === at ? "step" : undefined}>
+            <li key={s.key} className={`rounded px-1.5 py-1 ${i <= at ? "bg-[#1b365d] text-white" : "bg-neutral-100 text-neutral-500"}`} aria-current={i === at ? "step" : undefined}>
               <div className="font-semibold">{s.label}</div>
               <div>{order.steps[s.key] ? new Date(`${order.steps[s.key]}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : " "}</div>
             </li>
@@ -348,7 +348,7 @@ export function PrintOrderCard({ order, exportHref }: { order: OrderRow; exportH
         {next && (
           <>
             <input type="date" aria-label="Step date" value={date} onChange={(e) => setDate(e.target.value)} className="rounded border px-1.5 py-1" />
-            <button className="rounded bg-[#1d2b4f] px-3 py-1.5 font-semibold text-white" onClick={() => run(() => setPrintStep(order.id, next, date))}>
+            <button className="rounded bg-[#1b365d] px-3 py-1.5 font-semibold text-white" onClick={() => run(() => setPrintStep(order.id, next, date))}>
               Mark: {stepLabel(next)}
             </button>
           </>
@@ -359,7 +359,7 @@ export function PrintOrderCard({ order, exportHref }: { order: OrderRow; exportH
           </button>
         )}
         {(order.status === "approved" || order.status === "files_sent") && (
-          <a href={exportHref} className="rounded border px-2 py-1 text-[#1f5fa8]">Get print PDF</a>
+          <a href={exportHref} className="rounded border px-2 py-1 text-[#006398]">Get print PDF</a>
         )}
         <button className="rounded border px-2 py-1" onClick={() => setEditing(!editing)}>{editing ? "Close" : "Edit"}</button>
         {cancelled ? (

@@ -154,10 +154,10 @@ export function EditPane(props: { item: DeskItem; rules: StyleRule[]; pages: Des
 
   return (
     <div className="space-y-4">
-      <section className="rounded-lg border bg-white">
+      <section className="card">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
           <div>
-            <h2 className="font-semibold">Edited copy</h2>
+            <h2 className="font-bold text-primary">Edited copy</h2>
             <div className="text-xs text-neutral-500">The version that goes on the page</div>
           </div>
           <span
@@ -170,11 +170,11 @@ export function EditPane(props: { item: DeskItem; rules: StyleRule[]; pages: Des
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2 border-b bg-neutral-50 px-4 py-2 text-sm">
-          <button className="rounded bg-[#1d2b4f] px-3 py-1 font-medium text-white disabled:opacity-50" disabled={props.readOnly} onClick={style}>
+          <button className="rounded bg-[#1b365d] px-3 py-1 text-white disabled:opacity-50" disabled={props.readOnly} onClick={style}>
             Apply house style
           </button>
           <button
-            className={`rounded border px-3 py-1 ${showChanges ? "border-[#1d2b4f] bg-sky-50 font-medium" : "bg-white"}`}
+            className={`rounded border px-3 py-1 ${showChanges ? "border-[#1b365d] bg-sky-50" : "bg-white"}`}
             onClick={() => setShowChanges(!showChanges)}
             aria-pressed={showChanges}
           >
@@ -184,7 +184,7 @@ export function EditPane(props: { item: DeskItem; rules: StyleRule[]; pages: Des
           {["।", "॥", "ॐ", "“”"].map((c) => (
             <button
               key={c}
-              className="h-7 min-w-7 rounded border bg-white px-1.5 font-semibold disabled:opacity-50"
+              className="h-7 min-w-7 rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-1.5 font-semibold disabled:opacity-50"
               title={`Insert ${c}`}
               aria-label={`Insert ${c}`}
               disabled={props.readOnly || showChanges}
@@ -233,7 +233,7 @@ export function EditPane(props: { item: DeskItem; rules: StyleRule[]; pages: Des
         </div>
       </section>
 
-      <section className="rounded-lg border bg-white p-4 text-sm">
+      <section className="card p-4 text-sm">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <label className="min-w-56 flex-1">
             <span className="font-semibold">Page budget and copyfit</span>
@@ -263,7 +263,7 @@ export function EditPane(props: { item: DeskItem; rules: StyleRule[]; pages: Des
         {budget ? (
           <>
             <div className="mt-3 h-2 overflow-hidden rounded bg-neutral-100">
-              <div className={`h-full ${fill > 100 ? "bg-rose-600" : fill > 90 ? "bg-amber-500" : "bg-[#1d2b4f]"}`} style={{ width: `${Math.min(fill, 100)}%` }} />
+              <div className={`h-full ${fill > 100 ? "bg-rose-600" : fill > 90 ? "bg-amber-500" : "bg-[#1b365d]"}`} style={{ width: `${Math.min(fill, 100)}%` }} />
             </div>
             <div className={`mt-1 text-xs ${fill > 100 ? "text-rose-700" : "text-neutral-600"}`}>
               {fill > 100 ? `About ${words - budget} words too long for one page. Trim it or split it over two pages.` : `${fill}% of the page. Fits without overflow.`}
@@ -299,7 +299,7 @@ export function EditPane(props: { item: DeskItem; rules: StyleRule[]; pages: Des
           )}
           {approved && (
             <button
-              className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50"
+              className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50"
               disabled={!target || pending || saved !== "saved" || props.readOnly}
               onClick={() => run(() => sendToFlatplan(item.id, target))}
             >
@@ -318,8 +318,8 @@ export function TeamPanel(props: { id: string; assigneeId: string | null; review
   const { pending, error, run } = useRun();
   const sel = "mt-1 block w-full rounded border px-2 py-1.5";
   return (
-    <section className={`rounded-lg border bg-white p-4 text-sm ${pending ? "opacity-60" : ""}`}>
-      <h2 className="font-semibold">Editorial team</h2>
+    <section className={`card p-4 text-sm ${pending ? "opacity-60" : ""}`}>
+      <h2 className="font-bold text-primary">Editorial team</h2>
       <label className="mt-2 block">
         Editor
         <select className={sel} defaultValue={props.assigneeId ?? ""} disabled={props.readOnly} onChange={(e) => run(() => assignEditor(props.id, e.target.value || null))}>
@@ -351,8 +351,8 @@ export function SignoffPanel(props: { id: string; signoff: Signoff; assets: Desk
   const [ticked, setTicked] = useState<Partial<Record<SignoffKey, boolean>>>({});
   const isOn = (k: SignoffKey) => ticked[k] ?? !!props.signoff[k];
   return (
-    <section className="rounded-lg border bg-white p-4 text-sm" aria-label="Sign-off checklist" aria-busy={pending}>
-      <h2 className="font-semibold">Sign-off checklist</h2>
+    <section className="card p-4 text-sm" aria-label="Sign-off checklist" aria-busy={pending}>
+      <h2 className="font-bold text-primary">Sign-off checklist</h2>
       <ul className="mt-2 space-y-3">
         {(Object.keys(SIGNOFF_ITEMS) as SignoffKey[]).map((k) => {
           const done = isOn(k) ? props.signoff[k] : undefined;
@@ -405,8 +405,8 @@ export function NotesPanel(props: { id: string; notes: DeskNote[]; canModerate: 
   const { pending, error, run } = useRun();
   const [text, setText] = useState("");
   return (
-    <section className="rounded-lg border bg-white p-4 text-sm" aria-label="Editorial notes">
-      <h2 className="font-semibold">Editorial notes ({props.notes.length})</h2>
+    <section className="card p-4 text-sm" aria-label="Editorial notes">
+      <h2 className="font-bold text-primary">Editorial notes ({props.notes.length})</h2>
       <ul className="mt-2 max-h-72 space-y-2 overflow-y-auto">
         {props.notes.map((n) => (
           <li key={n.id} className="rounded bg-neutral-50 p-2">
@@ -432,7 +432,7 @@ export function NotesPanel(props: { id: string; notes: DeskNote[]; canModerate: 
         }}
       >
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Add a note for the team" className="min-w-0 flex-1 rounded border px-2 py-1.5" />
-        <button className="rounded bg-[#1d2b4f] px-3 py-1.5 font-semibold text-white disabled:opacity-50" disabled={pending || !text.trim()}>
+        <button className="rounded bg-[#1b365d] px-3 py-1.5 font-semibold text-white disabled:opacity-50" disabled={pending || !text.trim()}>
           Add
         </button>
       </form>
@@ -445,7 +445,7 @@ export function CopyRaw({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
-      className="text-xs text-[#1f5fa8] underline"
+      className="text-xs text-[#006398] underline"
       onClick={async () => {
         await navigator.clipboard.writeText(text);
         setCopied(true);
@@ -483,7 +483,7 @@ export function DocxImport() {
   return (
     <div className="text-sm">
       <input ref={input} type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple className="hidden" aria-label="Word files to import" onChange={(e) => upload(e.target.files)} />
-      <button className="rounded border bg-white px-3 py-1.5 font-medium hover:bg-neutral-50 disabled:opacity-50" disabled={state.busy} onClick={() => input.current?.click()}>
+      <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 disabled:opacity-50" disabled={state.busy} onClick={() => input.current?.click()}>
         {state.busy ? "Importing…" : "Bulk import (.docx)"}
       </button>
       {state.msg && <div className="mt-1 max-w-xs text-xs text-emerald-800">{state.msg}</div>}

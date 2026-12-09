@@ -39,7 +39,7 @@ export async function Register({ org }: { org: { id: string } }) {
 
   return (
     <div className="max-w-5xl">
-      <div className="overflow-x-auto rounded-lg border bg-white">
+      <div className="overflow-x-auto card">
         <table className="w-full text-sm">
           <thead className="bg-neutral-50 text-left text-neutral-600">
             <tr>
@@ -66,7 +66,7 @@ export async function Register({ org }: { org: { id: string } }) {
                 <td className={`px-4 py-2 text-right ${Number(r.due) > 0 ? "text-rose-700 font-semibold" : ""}`}>{inr(Number(r.due))}</td>
                 <td className="px-4 py-2">
                   <details>
-                    <summary className="cursor-pointer text-[#1f5fa8]">Edit</summary>
+                    <summary className="cursor-pointer text-[#006398]">Edit</summary>
                     <div className="mt-2 w-80">
                       <AdvertiserForm advertiser={r} />
                     </div>
@@ -82,8 +82,8 @@ export async function Register({ org }: { org: { id: string } }) {
           </tbody>
         </table>
       </div>
-      <div className="mt-8 max-w-xl rounded-lg border bg-white p-5">
-        <h2 className="font-semibold">Add advertiser</h2>
+      <div className="mt-8 max-w-xl card p-5">
+        <h2 className="font-bold text-primary">Add advertiser</h2>
         <AdvertiserForm advertiser={null} />
       </div>
     </div>

@@ -55,7 +55,7 @@ export function AddMemberForm({ roles }: { roles: RoleOption[] }) {
         <input name="creditTitle" placeholder="Content & Editing" className={input} />
       </label>
       <div className="sm:col-span-2">
-        <button disabled={pending} className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50">
+        <button disabled={pending} className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50">
           {pending ? "Adding…" : "Add and create login"}
         </button>
         {state?.error && <div className="mt-2 text-rose-700">{state.error}</div>}
@@ -129,7 +129,7 @@ export function MemberRow({
       <td className="px-4 py-2 whitespace-nowrap text-xs">
         {member.active && (
           <button
-            className="text-[#1f5fa8] underline"
+            className="text-[#006398] underline"
             disabled={pending}
             onClick={() =>
               run(async () => {

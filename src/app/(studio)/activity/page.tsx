@@ -6,6 +6,7 @@ import { can } from "@/lib/roles";
 import { ACTIVITY_KINDS } from "@/lib/activity";
 import { restorableKinds } from "@/app/(studio)/activity-actions";
 import { RestoreButton } from "@/components/ActivityTools";
+import { Icon } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
@@ -76,8 +77,9 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
 
   return (
     <div className="max-w-5xl space-y-5 p-8">
-      <div>
-        <h1 className="text-2xl font-semibold">Activity log</h1>
+      <div className="rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+        <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="history" className="text-[14px]" />Activity log</div>
+<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Activity log</h1>
         <p className="mt-1 text-sm text-neutral-600">Every change by the team. Page edits, deleted pages, edited entries and removed members can be put back.</p>
       </div>
       {entity && (
@@ -89,7 +91,7 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <nav className="flex gap-1" aria-label="Type">
           {TYPES.map((t) => (
-            <Link key={t.key} href={href({ type: t.key })} className={`rounded-full border px-3 py-1 ${type === t.key ? "border-[#1d2b4f] bg-[#1d2b4f] text-white" : "bg-white"}`}>
+            <Link key={t.key} href={href({ type: t.key })} className={`rounded-full border px-3 py-1 ${type === t.key ? "border-[#1b365d] bg-[#1b365d] text-white" : "bg-white"}`}>
               {t.label}
             </Link>
           ))}
@@ -108,15 +110,15 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
               <option key={p.name} value={p.name}>{p.name}</option>
             ))}
           </select>
-          <button className="rounded border bg-white px-3 py-1">Filter</button>
+          <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1">Filter</button>
         </form>
       </div>
 
-      {list.length === 0 && <p className="rounded-lg border bg-white p-6 text-center text-sm text-neutral-500">Nothing logged yet.</p>}
+      {list.length === 0 && <p className="card p-6 text-center text-sm text-neutral-500">Nothing logged yet.</p>}
       {[...days.entries()].map(([day, items]) => (
         <section key={day} aria-label={day}>
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">{day}</h2>
-          <ol className="divide-y rounded-lg border bg-white">
+          <ol className="divide-y card">
             {items.map((r) => {
               const link = linkFor(r);
               return (
@@ -145,7 +147,7 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
         </section>
       ))}
       {more && (
-        <Link href={href({ limit: String(limit + 200) })} className="inline-block rounded border bg-white px-3 py-1.5 text-sm">Show older</Link>
+        <Link href={href({ limit: String(limit + 200) })} className="inline-block rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 text-sm">Show older</Link>
       )}
     </div>
   );

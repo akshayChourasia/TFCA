@@ -35,7 +35,7 @@ export function RateCardEditor({
   return (
     <div className={`mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 ${pending ? "opacity-60" : ""}`}>
       {rates.map((r) => (
-        <label key={r.slot} className="rounded-lg border bg-white p-3 text-sm">
+        <label key={r.slot} className="card p-3 text-sm">
           {r.label}
           <div className="mt-1 flex items-center gap-1">
             <span className="text-neutral-500">₹</span>
@@ -74,12 +74,12 @@ export function NewBookingForm({
   if (advertisers.length === 0) {
     return (
       <p className="mt-2 text-sm">
-        No advertisers yet. <Link className="text-[#1f5fa8] underline" href="/advertisers">Add advertisers</Link> first.
+        No advertisers yet. <Link className="text-[#006398] underline" href="/advertisers">Add advertisers</Link> first.
       </p>
     );
   }
   return (
-    <div className="mt-2 flex flex-wrap items-end gap-3 rounded-lg border bg-white p-4 text-sm">
+    <div className="mt-2 flex flex-wrap items-end gap-3 card p-4 text-sm">
       <label>
         Advertiser
         <select value={adv} onChange={(e) => setAdv(e.target.value)} className="mt-1 block rounded border px-2 py-1.5">
@@ -108,7 +108,7 @@ export function NewBookingForm({
             }
           })
         }
-        className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50"
+        className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50"
       >
         {pending ? "Booking…" : "Book ad"}
       </button>
@@ -121,7 +121,7 @@ export function NewBookingForm({
 export function BookingsTable({ rows, adPages }: { rows: BookingRow[]; adPages: { id: string; label: string }[] }) {
   if (rows.length === 0) return <p className="mt-3 text-sm text-neutral-500">No bookings yet.</p>;
   return (
-    <div className="mt-3 overflow-x-auto rounded-lg border bg-white">
+    <div className="mt-3 overflow-x-auto card">
       <table className="w-full text-sm">
         <thead className="bg-neutral-50 text-left text-neutral-600">
           <tr>
@@ -199,7 +199,7 @@ function BookingRowView({ row, adPages }: { row: BookingRow; adPages: { id: stri
             // eslint-disable-next-line @next/next/no-img-element
             <img src={row.artworkUrl} alt="" className="h-10 w-8 object-cover border" />
           )}
-          <label className="cursor-pointer text-[#1f5fa8]">
+          <label className="cursor-pointer text-[#006398]">
             {row.artworkUrl ? "Replace" : "Upload"}
             <input
               type="file"
@@ -235,7 +235,7 @@ function BookingRowView({ row, adPages }: { row: BookingRow; adPages: { id: stri
       </td>
       <td className="px-3 py-2 whitespace-nowrap">
         {row.invoice ? (
-          <Link href={`/invoices/${row.invoice.id}`} className="text-[#1f5fa8] underline">
+          <Link href={`/invoices/${row.invoice.id}`} className="text-[#006398] underline">
             {row.invoice.number}
           </Link>
         ) : (

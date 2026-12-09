@@ -11,7 +11,7 @@ export function ChangePasswordForm() {
     return (
       <div className="mt-6 space-y-3 text-sm">
         <div className="rounded bg-emerald-50 px-3 py-2 text-emerald-800">{state.ok}</div>
-        <Link href="/issues" className="inline-block rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white">Continue</Link>
+        <Link href="/issues" className="inline-block rounded bg-[#1b365d] px-4 py-2 font-semibold text-white">Continue</Link>
       </div>
     );
   }

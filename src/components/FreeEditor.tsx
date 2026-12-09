@@ -123,7 +123,7 @@ export function FreeCanvas({
               onPointerDown={(e) => start(e, b, "move")}
               onPointerMove={move}
               onPointerUp={end}
-              className={`absolute ${disabled ? "" : "cursor-move"} ${sel ? "outline-2 outline-[#1f5fa8]" : "hover:outline hover:outline-1 hover:outline-[#1f5fa8]/60"}`}
+              className={`absolute ${disabled ? "" : "cursor-move"} ${sel ? "outline-2 outline-[#006398]" : "hover:outline hover:outline-1 hover:outline-[#006398]/60"}`}
               style={{
                 left: b.x * pxPerMm,
                 top: b.y * pxPerMm,
@@ -138,7 +138,7 @@ export function FreeCanvas({
                   onPointerDown={(e) => start(e, b, "resize")}
                   onPointerMove={move}
                   onPointerUp={end}
-                  className="absolute -right-1.5 -bottom-1.5 h-3 w-3 cursor-nwse-resize rounded-sm border border-white bg-[#1f5fa8]"
+                  className="absolute -right-1.5 -bottom-1.5 h-3 w-3 cursor-nwse-resize rounded-sm border border-white bg-[#006398]"
                 />
               )}
             </div>

@@ -123,7 +123,7 @@ function MemberForm({ initial, onSaved, onCancel, id }: { initial?: MemberRowDat
       </label>
       {error && <div className="rounded bg-rose-50 px-3 py-2 text-rose-800" role="alert">{error}</div>}
       <div className="flex gap-2">
-        <button disabled={pending} className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50">
+        <button disabled={pending} className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50">
           {pending ? "Saving…" : id ? "Save member" : "Add member"}
         </button>
         {onCancel && (
@@ -139,12 +139,12 @@ export function AddMemberButton() {
   const router = useRouter();
   if (!open)
     return (
-      <button onClick={() => setOpen(true)} className="rounded bg-[#1d2b4f] px-3 py-2 text-sm font-semibold text-white">
+      <button onClick={() => setOpen(true)} className="rounded bg-[#1b365d] px-3 py-2 text-sm font-semibold text-white">
         + Add member
       </button>
     );
   return (
-    <div className="rounded-lg border bg-white p-4">
+    <div className="card p-4">
       <h2 className="mb-3 font-semibold">New member</h2>
       <MemberForm id={null} onSaved={() => (setOpen(false), router.refresh())} onCancel={() => setOpen(false)} />
     </div>
@@ -203,11 +203,11 @@ export function MemberRow({ m, origin, orgName }: { m: MemberRowData; origin: st
         </td>
         <td className="px-3 py-2 text-xs">
           <div className="flex flex-wrap gap-2">
-            <button className="text-[#1f5fa8] underline" onClick={() => setEditing(!editing)}>{editing ? "Close" : "Edit"}</button>
+            <button className="text-[#006398] underline" onClick={() => setEditing(!editing)}>{editing ? "Close" : "Edit"}</button>
             {url ? (
               <>
                 <button
-                  className="text-[#1f5fa8] underline"
+                  className="text-[#006398] underline"
                   onClick={async () => {
                     await navigator.clipboard.writeText(url);
                     setCopied(true);
@@ -219,7 +219,7 @@ export function MemberRow({ m, origin, orgName }: { m: MemberRowData; origin: st
                 <a className="text-emerald-700 underline" target="_blank" rel="noreferrer" href={waLink(m.phone, msg)}>WhatsApp</a>
               </>
             ) : (
-              <button className="text-[#1f5fa8] underline" onClick={() => run(async () => setToken(await createUpdateLink(m.id)))}>
+              <button className="text-[#006398] underline" onClick={() => run(async () => setToken(await createUpdateLink(m.id)))}>
                 Self-update link
               </button>
             )}
@@ -307,7 +307,7 @@ export function ImportMembers() {
           )}
           <button
             disabled={pending || !preview.rows.length}
-            className="rounded bg-[#1d2b4f] px-4 py-2 font-semibold text-white disabled:opacity-50"
+            className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white disabled:opacity-50"
             onClick={() =>
               run(async () => {
                 const r = await importMembers(preview.rows);
@@ -334,7 +334,7 @@ export function GenerateDirectoryButton({ issueId, disabled }: { issueId: string
       <button
         disabled={pending || !!disabled}
         title={disabled ?? undefined}
-        className="rounded bg-[#1d2b4f] px-3 py-2 font-semibold text-white disabled:opacity-50"
+        className="rounded bg-[#1b365d] px-3 py-2 font-semibold text-white disabled:opacity-50"
         onClick={() =>
           run(async () => {
             const r = await generateDirectoryPages(issueId);
@@ -358,7 +358,7 @@ export function AllLinksButton({ missing }: { missing: number }) {
     <div className="text-sm">
       <button
         disabled={pending || missing === 0}
-        className="rounded border bg-white px-3 py-2 disabled:opacity-50"
+        className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-2 disabled:opacity-50"
         onClick={() => run(async () => setDone(`${await createAllUpdateLinks()} links created. Send them from each row.`))}
       >
         {pending ? "Creating…" : missing ? `Create self-update links for ${missing} residents` : "Everyone with a mobile has a link"}
