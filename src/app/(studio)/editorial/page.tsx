@@ -90,7 +90,7 @@ export default async function EditorialPage({ searchParams }: PageProps<"/editor
 
       <div className="mt-6">
         {view === "kanban" && <Board items={all} who={who} />}
-        {view === "style" && <StyleGuideEditor rules={rules} canEdit={can(user.role, "issues.manage")} />}
+        {view === "style" && <StyleGuideEditor rules={rules} canEdit={can(user.role, "pages.approve")} />}
         {view === "desk" && (
           <Desk
             userId={user.id}

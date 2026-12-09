@@ -152,9 +152,9 @@ const ruleSchema = z.object({
   note: z.string().trim().max(200),
 });
 
-/** Replaces the township's house style rules. Chief editors and admins only. */
+/** Replaces the township's house style rules. Chief editors, proofreaders and admins only. */
 export async function saveHouseStyle(rules: { id?: string; find: string; replace: string; note: string }[]) {
-  const user = await requirePermission("issues.manage");
+  const user = await requirePermission("pages.approve");
   const parsed = z.array(ruleSchema).max(300).parse(rules);
   const seen = new Set<string>();
   const clean: StyleRule[] = [];

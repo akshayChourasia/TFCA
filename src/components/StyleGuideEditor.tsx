@@ -89,7 +89,7 @@ export function StyleGuideEditor({ rules, canEdit }: { rules: StyleRule[]; canEd
             {msg && <span className={msg.ok ? "text-emerald-700" : "text-rose-700"}>{msg.text}</span>}
           </div>
         ) : (
-          <p className="mt-2 text-xs text-neutral-500">Only chief editors and admins can change the style guide.</p>
+          <p className="mt-2 text-xs text-neutral-500">Only chief editors, proofreaders and admins can change the style guide.</p>
         )}
 
         <h2 className="mt-6 font-semibold">Built-in punctuation rules</h2>
