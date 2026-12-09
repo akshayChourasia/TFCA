@@ -9,6 +9,7 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { requirePermission } from "@/lib/auth";
 import { loadIssue } from "@/lib/issue-data";
+import { logActivity } from "@/lib/activity";
 import { ISSUE_STATUSES, TRASH_DAYS } from "@/lib/issue-state";
 import { exportIssuePdf, type PreflightIssue } from "@/lib/pdf";
 import { renderOrigin } from "@/lib/render-token";
@@ -30,30 +31,34 @@ function refresh(issueId?: string) {
 }
 
 export async function setIssueStatus(issueId: string, status: string) {
-  const { issue } = await ownedIssue(issueId, "issues.manage");
+  const { user, issue } = await ownedIssue(issueId, "issues.manage");
   const s = z.enum(ISSUE_STATUSES as [string, ...string[]]).parse(status) as (typeof ISSUE_STATUSES)[number];
   await db.update(issues).set({ status: s }).where(eq(issues.id, issue.id));
+  await logActivity(user, { kind: "issue.status", summary: `${issue.title} ${issue.year}: status set to ${s.replace("_", " ")}`, entityType: "issue", entityId: issue.id, issueId: issue.id });
   refresh(issue.id);
 }
 
 export async function archiveIssue(issueId: string, archived: boolean) {
-  const { issue } = await ownedIssue(issueId, "issues.manage");
+  const { user, issue } = await ownedIssue(issueId, "issues.manage");
   if (issue.deletedAt) throw new Error("Restore the issue from the trash first.");
   await db.update(issues).set({ archivedAt: archived ? new Date() : null }).where(eq(issues.id, issue.id));
+  await logActivity(user, { kind: "issue.archive", summary: `${issue.title} ${issue.year} ${archived ? "archived" : "moved back to active issues"}`, entityType: "issue", entityId: issue.id, issueId: issue.id });
   refresh(issue.id);
 }
 
 /** Moves an issue to the trash. The admin types the issue's year to confirm. */
 export async function trashIssue(issueId: string, confirmYear: string) {
-  const { issue } = await ownedIssue(issueId, "team.manage");
+  const { user, issue } = await ownedIssue(issueId, "team.manage");
   if (confirmYear.trim() !== String(issue.year)) throw new Error(`Type ${issue.year} to confirm.`);
   await db.update(issues).set({ deletedAt: new Date() }).where(eq(issues.id, issue.id));
+  await logActivity(user, { kind: "issue.trash", summary: `${issue.title} ${issue.year} moved to the trash`, entityType: "issue", entityId: issue.id, issueId: issue.id });
   refresh(issue.id);
 }
 
 export async function restoreIssue(issueId: string) {
-  const { issue } = await ownedIssue(issueId, "team.manage");
+  const { user, issue } = await ownedIssue(issueId, "team.manage");
   await db.update(issues).set({ deletedAt: null }).where(eq(issues.id, issue.id));
+  await logActivity(user, { kind: "issue.restore", summary: `${issue.title} ${issue.year} restored from the trash`, entityType: "issue", entityId: issue.id, issueId: issue.id });
   refresh(issue.id);
 }
 
@@ -141,6 +146,7 @@ export async function cloneIssue(issueId: string, input: { year: number; title?:
     }
     return copy.id;
   });
+  await logActivity(user, { kind: "issue.clone", summary: `${v.year} issue started from ${issue.title} ${issue.year}`, entityType: "issue", entityId: newId, issueId: newId });
   refresh();
   return newId;
 }
@@ -182,13 +188,15 @@ export async function lockIssue(issueId: string, force = false): Promise<LockRes
     .update(issues)
     .set({ lockedAt: new Date(), lockedById: user.id, printedPdf: file, status: issue.status === "published" ? "published" : "final" })
     .where(eq(issues.id, issue.id));
+  await logActivity(user, { kind: "issue.lock", summary: `${issue.title} ${issue.year} locked after printing`, entityType: "issue", entityId: issue.id, issueId: issue.id });
   refresh(issue.id);
   return { ok: true };
 }
 
 /** Unlocks a printed issue. The kept print PDF stays available until the next lock. */
 export async function unlockIssue(issueId: string) {
-  const { issue } = await ownedIssue(issueId, "pages.lock");
+  const { user, issue } = await ownedIssue(issueId, "pages.lock");
   await db.update(issues).set({ lockedAt: null, lockedById: null }).where(eq(issues.id, issue.id));
+  await logActivity(user, { kind: "issue.unlock", summary: `${issue.title} ${issue.year} unlocked`, entityType: "issue", entityId: issue.id, issueId: issue.id });
   refresh(issue.id);
 }

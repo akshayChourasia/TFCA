@@ -346,9 +346,38 @@ export const mediaAssets = pgTable(
     widthPx: integer("width_px"),
     heightPx: integer("height_px"),
     tags: text("tags").array().notNull().default([]),
+    caption: text("caption"),
+    /** Photographer or source, printed as the photo credit. */
+    credit: text("credit"),
+    uploadedById: uuid("uploaded_by_id").references(() => teamUsers.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("media_org").on(t.orgId)],
+);
+
+/**
+ * Who changed what, and when. Rows with a `snapshot` can be restored: the
+ * snapshot is the record as it was before the change.
+ */
+export const activity = pgTable(
+  "activity",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    issueId: uuid("issue_id").references(() => issues.id, { onDelete: "set null" }),
+    userId: uuid("user_id").references(() => teamUsers.id, { onDelete: "set null" }),
+    /** Kept so the log still reads well after someone leaves the team. */
+    userName: text("user_name").notNull(),
+    kind: text("kind").notNull(),
+    summary: text("summary").notNull(),
+    entityType: text("entity_type").notNull(),
+    entityId: uuid("entity_id"),
+    snapshot: jsonb("snapshot").$type<Record<string, unknown>>(),
+    restoredAt: timestamp("restored_at", { withTimezone: true }),
+    restoredByName: text("restored_by_name"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("activity_org_time").on(t.orgId, t.createdAt), index("activity_entity").on(t.entityId)],
 );
 
 export const advertisers = pgTable(

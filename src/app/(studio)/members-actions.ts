@@ -7,6 +7,7 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { requirePermission } from "@/lib/auth";
 import { assertEditable } from "@/lib/issue-state";
+import { logActivity } from "@/lib/activity";
 import { DIRECTORY_PER_PAGE, directoryPagesNeeded, memberKey, type ImportRow } from "@/lib/members";
 
 const { members, pages, issues } = schema;
@@ -81,8 +82,12 @@ export async function setConsent(id: string, on: boolean) {
 }
 
 export async function deleteMember(id: string) {
-  const { m } = await ownedMember(id);
+  const { user, m } = await ownedMember(id);
   await db.delete(members).where(eq(members.id, m.id));
+  const { id: _id, orgId: _org, ...rest } = m;
+  void _id;
+  void _org;
+  await logActivity(user, { kind: "member.delete", summary: `${m.name}${m.unit ? ` (${m.unit})` : ""} removed from members`, entityType: "member", entityId: m.id, snapshot: { ...rest, id: m.id } });
   refresh();
 }
 

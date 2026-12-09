@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 export type ShellIssue = { id: string; title: string; year: number; pageCount: number; status: string; readOnly: string | null };
 export type NavItem = { href: string | null; label: string; group: string };
@@ -58,12 +59,49 @@ export function Sidebar({ items, orgName }: { items: NavItem[]; orgName: string 
   );
 }
 
+/** Search everything; press / to jump here from anywhere. */
+function SearchBox() {
+  const router = useRouter();
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      const typing = t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
+      if ((e.key === "/" && !typing) || (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey))) {
+        e.preventDefault();
+        ref.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const q = ref.current?.value.trim();
+        if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
+      }}
+    >
+      <input
+        ref={ref}
+        type="search"
+        aria-label="Search everything"
+        placeholder="Search…  /"
+        className="w-52 rounded border bg-neutral-50 px-3 py-1.5 text-sm focus:w-72 focus:bg-white"
+      />
+    </form>
+  );
+}
+
 export function TopBar({ issues, canExport }: { issues: ShellIssue[]; canExport: boolean }) {
   const router = useRouter();
   const { issue } = useCurrentIssue(issues);
   const btn = "rounded border bg-white px-3 py-1.5 text-sm font-medium hover:bg-neutral-50";
   return (
     <header className="sticky top-0 z-20 flex flex-wrap items-center gap-3 border-b bg-white/95 px-6 py-2.5 backdrop-blur">
+      <SearchBox />
       {issue ? (
         <>
           <select

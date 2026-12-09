@@ -40,6 +40,6 @@ export async function POST(req: NextRequest) {
   await writeFile(path.join(dir, name), buf);
   const url = `/uploads/${org.slug}/${name}`;
   const size = imageSize(buf);
-  await db.insert(schema.mediaAssets).values({ orgId: org.id, url, fileName: file.name, widthPx: size?.width ?? null, heightPx: size?.height ?? null });
+  await db.insert(schema.mediaAssets).values({ orgId: org.id, url, fileName: file.name, widthPx: size?.width ?? null, heightPx: size?.height ?? null, uploadedById: user.id });
   return NextResponse.json({ url, widthPx: size?.width ?? null, heightPx: size?.height ?? null });
 }

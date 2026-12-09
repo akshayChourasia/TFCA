@@ -29,11 +29,12 @@ export default async function EditPage(props: PageProps<"/issues/[issueId]/pages
         {prev ? <Link className="hover:underline" href={`/issues/${issueId}/pages/${prev.id}`}>‹ Page {prev.pageNumber}</Link> : <span />}
         <span className="font-semibold">Page {page.pageNumber}</span>
         {next && <Link className="hover:underline" href={`/issues/${issueId}/pages/${next.id}`}>Page {next.pageNumber} ›</Link>}
-        {can(user.role, "issues.manage") && page.templateKey !== "ads" && (
-          <span className="ml-auto">
+        <span className="ml-auto flex items-center gap-3">
+          <Link href={`/activity?entity=${page.id}`} className="text-neutral-600 hover:underline">History</Link>
+          {can(user.role, "issues.manage") && page.templateKey !== "ads" && (
             <SaveAsTemplate pageId={page.id} defaultName={page.title || "My template"} free={page.mode === "free"} />
-          </span>
-        )}
+          )}
+        </span>
       </div>
       {readOnly && <div className="mt-3 rounded border border-neutral-300 bg-neutral-100 px-4 py-2 text-sm text-neutral-800">{readOnly}</div>}
       <PageEditor

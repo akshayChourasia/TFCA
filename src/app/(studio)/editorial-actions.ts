@@ -10,6 +10,7 @@ import { can, type Permission } from "@/lib/roles";
 import { assertEditable } from "@/lib/issue-state";
 import { SIGNOFF_ITEMS, signoffDone, type SignoffKey, type StyleRule } from "@/lib/editorial";
 import { fillSlots } from "@/lib/slots";
+import { logActivity, pageSnapshot } from "@/lib/activity";
 
 const { contentItems, pages, issues } = schema;
 
@@ -27,7 +28,7 @@ const refresh = () => {
 
 /** Saves the edited title and text. The original is never changed. */
 export async function saveEdit(id: string, input: { title: string; body: string }) {
-  const { item } = await owned(id);
+  const { user, item } = await owned(id);
   const v = z.object({ title: z.string().trim().min(1).max(200), body: z.string().max(60_000) }).parse(input);
   const changed = v.title !== item.title || v.body !== item.body;
   if (!changed) return;
@@ -43,6 +44,15 @@ export async function saveEdit(id: string, input: { title: string; body: string 
       ...(item.status === "received" || item.status === "shortlisted" ? { status: "editing" as const } : {}),
     })
     .where(eq(contentItems.id, item.id));
+  await logActivity(user, {
+    kind: "content.edit",
+    summary: `#${String(item.number).padStart(3, "0")} “${v.title}” edited`,
+    entityType: "content",
+    entityId: item.id,
+    issueId: item.issueId,
+    snapshot: { title: item.title, body: item.body },
+    merge: true,
+  });
   refresh();
 }
 
@@ -95,6 +105,7 @@ export async function approveForLayout(id: string) {
     .update(contentItems)
     .set({ status: item.pageId ? "placed" : "approved", approvedAt: new Date(), approvedById: user.id })
     .where(eq(contentItems.id, item.id));
+  await logActivity(user, { kind: "content.approve", summary: `#${String(item.number).padStart(3, "0")} “${item.title}” approved for layout`, entityType: "content", entityId: item.id, issueId: item.issueId });
   refresh();
 }
 
@@ -131,6 +142,7 @@ export async function sendToFlatplan(id: string, pageId: string) {
     await tx.update(pages).set({ data, boxes, status: page.status === "empty" ? "draft" : page.status, updatedAt: new Date() }).where(eq(pages.id, page.id));
     await tx.update(contentItems).set({ pageId: page.id, targetPageId: page.id, issueId: page.issueId, status: "placed" }).where(eq(contentItems.id, item.id));
   });
+  await logActivity(user, { kind: "page.edit", summary: `Page ${page.position + 1} filled with “${item.title}” from the Editorial desk`, entityType: "page", entityId: page.id, issueId: page.issueId, snapshot: pageSnapshot(page) });
   refresh();
   revalidatePath(`/issues/${page.issueId}`);
 }
