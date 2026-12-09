@@ -52,7 +52,7 @@ export default async function StudioLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="min-h-screen flex">
-      <aside className="w-60 shrink-0 bg-[#1d2b4f] text-white flex flex-col sticky top-0 h-screen overflow-y-auto">
+      <aside className="print:hidden w-60 shrink-0 bg-[#1d2b4f] text-white flex flex-col sticky top-0 h-screen overflow-y-auto">
         <Sidebar items={nav} orgName={user.org.name} />
         <div className="mt-auto border-t border-white/10 p-4 text-sm">
           <div className="font-semibold">{user.name}</div>
@@ -66,9 +66,13 @@ export default async function StudioLayout({ children }: LayoutProps<"/">) {
         </div>
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
-        <TopBar issues={issues} canExport={can(user.role, "export")} />
+        <div className="contents print:hidden">
+          <TopBar issues={issues} canExport={can(user.role, "export")} />
+        </div>
         <main className="flex-1 min-w-0">{children}</main>
-        <StatusStrip issues={issues} />
+        <div className="contents print:hidden">
+          <StatusStrip issues={issues} />
+        </div>
       </div>
     </div>
   );

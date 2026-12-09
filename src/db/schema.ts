@@ -193,6 +193,12 @@ export const issues = pgTable(
     printedPdf: text("printed_pdf"),
     /** Advertising revenue the team is aiming for, in rupees. */
     adTargetInr: integer("ad_target_inr"),
+    /** Unlisted web-reader link (/read/<token>); null until the issue is published online. */
+    readerToken: text("reader_token").unique(),
+    readerPublishedAt: timestamp("reader_published_at", { withTimezone: true }),
+    /** The telephone directory has residents' mobiles, so it stays out of the web reader unless the team opts in. */
+    readerIncludeDirectory: boolean("reader_include_directory").notNull().default(false),
+    readerViews: integer("reader_views").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("issues_org").on(t.orgId)],
