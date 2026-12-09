@@ -9,6 +9,7 @@ import { requirePermission } from "@/lib/auth";
 import { can, type Permission } from "@/lib/roles";
 import { assertEditable } from "@/lib/issue-state";
 import { SIGNOFF_ITEMS, signoffDone, type SignoffKey, type StyleRule } from "@/lib/editorial";
+import { fillSlots } from "@/lib/slots";
 
 const { contentItems, pages, issues } = schema;
 
@@ -110,7 +111,6 @@ export async function sendToFlatplan(id: string, pageId: string) {
   const issue = await db.query.issues.findFirst({ where: eq(issues.id, page.issueId) });
   if (!issue) throw new Error("Issue not found");
   assertEditable(issue);
-  if (page.mode === "free") throw new Error("This page is in free layout. Paste the text into its boxes instead.");
   const assets = await db.query.submissionAssets.findMany({ where: eq(schema.submissionAssets.contentId, item.id) });
   const photo = assets[0]?.url;
   const byline = [item.authorName, item.unit].filter(Boolean).join(", ");
@@ -121,8 +121,14 @@ export async function sendToFlatplan(id: string, pageId: string) {
   } else Object.assign(data, { author: byline, body: item.body });
   const imageKey = page.templateKey === "story" ? "photo" : "image";
   if (photo && page.templateKey !== "collage" && !data[imageKey]) data[imageKey] = photo;
+  // Free-layout pages made from a custom template take the text through their slots.
+  let boxes = page.boxes;
+  if (page.mode === "free") {
+    if (!boxes?.some((b) => b.slot)) throw new Error("This page is in free layout with no content slots. Paste the text into its boxes instead.");
+    boxes = fillSlots(boxes, { title: item.title, author: byline, body: item.body, photo, section: page.section ?? undefined });
+  }
   await db.transaction(async (tx) => {
-    await tx.update(pages).set({ data, status: page.status === "empty" ? "draft" : page.status, updatedAt: new Date() }).where(eq(pages.id, page.id));
+    await tx.update(pages).set({ data, boxes, status: page.status === "empty" ? "draft" : page.status, updatedAt: new Date() }).where(eq(pages.id, page.id));
     await tx.update(contentItems).set({ pageId: page.id, targetPageId: page.id, issueId: page.issueId, status: "placed" }).where(eq(contentItems.id, item.id));
   });
   refresh();

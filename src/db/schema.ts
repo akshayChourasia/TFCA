@@ -14,6 +14,7 @@ import {
   pgEnum,
   uniqueIndex,
   index,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import type { BrandKit } from "@/lib/brand";
 import type { Signoff, StyleRule } from "@/lib/editorial";
@@ -190,9 +191,40 @@ export const pages = pgTable(
     /** Positioned boxes for free mode (snapshot of the template when unlocked). */
     boxes: jsonb("boxes").$type<Box[]>(),
     status: pageStatusEnum("status").notNull().default("draft"),
+    /** The custom template this page was last laid out from, if any. */
+    customTemplateId: uuid("custom_template_id").references((): AnyPgColumn => customTemplates.id, { onDelete: "set null" }),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("pages_issue").on(t.issueId, t.position)],
+);
+
+/**
+ * A township's own page designs. A "preset" is a built-in template with
+ * saved field values; a "layout" is a free-mode design whose boxes can be
+ * marked as content slots. Pages copy a template when it is applied, so
+ * editing or deleting a template never changes printed pages.
+ */
+export const customTemplates = pgTable(
+  "custom_templates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    section: text("section"),
+    kind: text("kind").$type<"preset" | "layout">().notNull(),
+    /** Built-in template it starts from (its frame, and its fields for presets). */
+    baseKey: text("base_key").notNull(),
+    data: jsonb("data").$type<Record<string, unknown>>().notNull().default({}),
+    boxes: jsonb("boxes").$type<Box[]>().notNull().default([]),
+    /** Layouts: draw over the base template's design, or on a blank page with the frame. */
+    freeBase: text("free_base").$type<"template" | "blank">().notNull().default("blank"),
+    createdById: uuid("created_by_id").references(() => teamUsers.id, { onDelete: "set null" }),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("custom_templates_org").on(t.orgId)],
 );
 
 export const submissionSourceEnum = pgEnum("submission_source", ["form", "whatsapp", "paper", "email", "docx"]);

@@ -40,7 +40,7 @@ export default async function StudioLayout({ children }: LayoutProps<"/">) {
 
   const nav: NavItem[] = [
     { group: "Production", label: "Issues & flatplan", href: "/issues" },
-    { group: "Production", label: "Templates", href: null },
+    { group: "Production", label: "Templates", href: can(user.role, "issues.manage") ? "/templates" : null },
     { group: "Content & community", label: "Submissions", href: can(user.role, "pages.edit") ? "/submissions" : null },
     { group: "Content & community", label: "Editorial desk", href: can(user.role, "pages.edit") ? "/editorial" : null },
     { group: "Content & community", label: "Members & directory", href: null },

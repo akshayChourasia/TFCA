@@ -5,6 +5,7 @@ import { can } from "@/lib/roles";
 import { loadIssue } from "@/lib/issue-data";
 import { readOnlyReason } from "@/lib/issue-state";
 import { PageEditor } from "@/components/PageEditor";
+import { SaveAsTemplate } from "@/components/TemplateTools";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,11 @@ export default async function EditPage(props: PageProps<"/issues/[issueId]/pages
         {prev ? <Link className="hover:underline" href={`/issues/${issueId}/pages/${prev.id}`}>‹ Page {prev.pageNumber}</Link> : <span />}
         <span className="font-semibold">Page {page.pageNumber}</span>
         {next && <Link className="hover:underline" href={`/issues/${issueId}/pages/${next.id}`}>Page {next.pageNumber} ›</Link>}
+        {can(user.role, "issues.manage") && page.templateKey !== "ads" && (
+          <span className="ml-auto">
+            <SaveAsTemplate pageId={page.id} defaultName={page.title || "My template"} free={page.mode === "free"} />
+          </span>
+        )}
       </div>
       {readOnly && <div className="mt-3 rounded border border-neutral-300 bg-neutral-100 px-4 py-2 text-sm text-neutral-800">{readOnly}</div>}
       <PageEditor
