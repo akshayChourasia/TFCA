@@ -155,6 +155,19 @@ async function main() {
     { orgId: org.id, issueId: issue.id, advertiserId: advs[1].id, slot: "half", priceInr: 6000, status: "lead" },
   ]);
 
+
+  // Sample resident submissions (made-up names, no real resident data).
+  const subs = [
+    { title: "पहली होली ट्रेज़र में", authorName: "नमूना निवासी", unit: "A-101", category: "memory", language: "hi", source: "form" as const, originalBody: "हमारी पहली होली इस कॉलोनी में बहुत यादगार थी। सभी ने मिलकर रंग खेले और शाम को भजन संध्या हुई।", consent: true },
+    { title: "Monsoon Evenings", authorName: "Sample Resident", unit: "B-204", category: "article", language: "en", source: "email" as const, originalBody: "When the first rain arrives, the whole township smells of wet earth and chai.", consent: true, status: "shortlisted" as const },
+    { title: "मेरा सपनों का घर", authorName: "नमूना बच्चा", unit: "C-12", category: "kids", language: "hi", source: "paper" as const, originalBody: "", consent: true, isMinor: true, parentName: "नमूना अभिभावक" },
+    { title: "Cricket final 2026", authorName: "Sample Player", unit: "D-7", category: "photo", language: "both", source: "whatsapp" as const, originalBody: "Photo from the final match.", consent: true, status: "proofreading" as const },
+    { title: "बधाई: बोर्ड परीक्षा में 95%", authorName: "नमूना परिवार", unit: "A-305", category: "milestone", language: "hi", source: "form" as const, originalBody: "हमारी बेटी ने बोर्ड परीक्षा में 95% अंक प्राप्त किए।", consent: false },
+  ];
+  await db.insert(schema.contentItems).values(
+    subs.map((s, i) => ({ orgId: org.id, issueId: issue.id, number: i + 1, body: s.originalBody, ...s })),
+  );
+
   console.log(`Seeded TFCA with issue ${issue.year} (${pageDefs.length} pages).`);
   console.log(`Admin login: mobile 9000000000, password ${adminPassword}`);
   process.exit(0);
