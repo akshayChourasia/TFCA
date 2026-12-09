@@ -24,7 +24,7 @@ export type NewSubmission = {
   email?: string | null;
   category: Category;
   language: keyof typeof LANGUAGES;
-  source: "form" | "whatsapp" | "paper" | "email";
+  source: "form" | "whatsapp" | "paper" | "email" | "docx";
   body: string;
   consent: boolean;
   isMinor: boolean;
@@ -70,6 +70,7 @@ export async function createSubmission(org: { id: string; slug: string }, input:
         issueId: input.issueId ?? null,
         number: Number(max) + 1,
         title: input.title,
+        originalTitle: input.title,
         authorName: input.authorName,
         unit: input.unit || null,
         phone: input.phone || null,

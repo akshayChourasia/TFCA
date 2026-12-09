@@ -16,6 +16,7 @@ import {
   index,
 } from "drizzle-orm/pg-core";
 import type { BrandKit } from "@/lib/brand";
+import type { Signoff, StyleRule } from "@/lib/editorial";
 
 export type BillingDetails = {
   address?: string;
@@ -93,6 +94,8 @@ export const organizations = pgTable("organizations", {
   brand: jsonb("brand").$type<BrandKit>().notNull(),
   /** Shown on invoices and receipts. */
   billing: jsonb("billing").$type<BillingDetails>().notNull().default({}),
+  /** Township spelling and punctuation rules used on the Editorial desk. */
+  houseStyle: jsonb("house_style").$type<StyleRule[]>().notNull().default([]),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -192,7 +195,7 @@ export const pages = pgTable(
   (t) => [index("pages_issue").on(t.issueId, t.position)],
 );
 
-export const submissionSourceEnum = pgEnum("submission_source", ["form", "whatsapp", "paper", "email"]);
+export const submissionSourceEnum = pgEnum("submission_source", ["form", "whatsapp", "paper", "email", "docx"]);
 
 /**
  * Resident submissions: stories, poems, articles, drawings, photos and
@@ -208,6 +211,8 @@ export const contentItems = pgTable(
     /** Short running number per township, shown as #042. */
     number: integer("number").notNull().default(0),
     title: text("title").notNull(),
+    /** Title exactly as received; `title` is the edited one. */
+    originalTitle: text("original_title"),
     authorName: text("author_name"),
     unit: text("unit"),
     phone: text("phone"),
@@ -226,9 +231,32 @@ export const contentItems = pgTable(
     note: text("note"),
     assigneeId: uuid("assignee_id").references(() => teamUsers.id, { onDelete: "set null" }),
     pageId: uuid("page_id").references(() => pages.id, { onDelete: "set null" }),
+    /** Second reader, usually the proofreader. */
+    reviewerId: uuid("reviewer_id").references(() => teamUsers.id, { onDelete: "set null" }),
+    /** Page the editor is fitting the text to, for the word budget. */
+    targetPageId: uuid("target_page_id").references(() => pages.id, { onDelete: "set null" }),
+    /** Editorial sign-off checklist: who ticked each item and when. */
+    signoff: jsonb("signoff").$type<Signoff>().notNull().default({}),
+    approvedById: uuid("approved_by_id").references(() => teamUsers.id, { onDelete: "set null" }),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    editedAt: timestamp("edited_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("content_org").on(t.orgId)],
+);
+
+/** Editorial notes on a submission, shown on the Editorial desk. */
+export const contentNotes = pgTable(
+  "content_notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    contentId: uuid("content_id").notNull().references(() => contentItems.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id").references(() => teamUsers.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("content_notes_content").on(t.contentId)],
 );
 
 /** Photos and drawings attached to a submission. */

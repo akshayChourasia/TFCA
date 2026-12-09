@@ -263,7 +263,10 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
                     {selected.unit && `, ${selected.unit}`}
                   </div>
                 </div>
-                <Link href={href({ id: null })} className="text-sm text-neutral-500 underline">Close</Link>
+                <div className="flex shrink-0 flex-col items-end gap-1 text-sm">
+                  <Link href={href({ id: null })} className="text-neutral-500 underline">Close</Link>
+                  <Link href={`/editorial?view=desk&id=${selected.id}`} className="text-[#1f5fa8] underline">Open in Editorial desk</Link>
+                </div>
               </div>
               <div className="mt-3 space-y-1 text-xs">
                 <div className={selected.consent ? "text-emerald-700" : "text-rose-700"}>

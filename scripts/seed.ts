@@ -45,6 +45,11 @@ async function main() {
       shortName: "TFCA",
       brand: defaultBrand,
       billing: { address: "Treasure Fantasy, Indore, Madhya Pradesh", phone: "9000000001", upiId: "tfca@upi" },
+      houseStyle: [
+        { id: "r1", find: "ट्रेज़र", replace: "ट्रेजर", note: "Township name is written without nukta" },
+        { id: "r2", find: "फैमिलीज", replace: "परिवार", note: "Use the Hindi word" },
+        { id: "r3", find: "आरडब्ल्यूए", replace: "TFCA", note: "Call the association by its name" },
+      ],
     })
     .returning();
 
@@ -158,14 +163,14 @@ async function main() {
 
   // Sample resident submissions (made-up names, no real resident data).
   const subs = [
-    { title: "पहली होली ट्रेज़र में", authorName: "नमूना निवासी", unit: "A-101", category: "memory", language: "hi", source: "form" as const, originalBody: "हमारी पहली होली इस कॉलोनी में बहुत यादगार थी। सभी ने मिलकर रंग खेले और शाम को भजन संध्या हुई।", consent: true },
+    { title: "पहली होली ट्रेज़र में", authorName: "नमूना निवासी", unit: "A-101", category: "memory", language: "hi", source: "form" as const, originalBody: "हमारी पहली होली ट्रेज़र फैंटेसी में बहुत यादगार थी . सभी फैमिलीज ने मिलकर रंग खेले  और शाम को भजन संध्या हुई.", consent: true, status: "editing" as const },
     { title: "Monsoon Evenings", authorName: "Sample Resident", unit: "B-204", category: "article", language: "en", source: "email" as const, originalBody: "When the first rain arrives, the whole township smells of wet earth and chai.", consent: true, status: "shortlisted" as const },
     { title: "मेरा सपनों का घर", authorName: "नमूना बच्चा", unit: "C-12", category: "kids", language: "hi", source: "paper" as const, originalBody: "", consent: true, isMinor: true, parentName: "नमूना अभिभावक" },
     { title: "Cricket final 2026", authorName: "Sample Player", unit: "D-7", category: "photo", language: "both", source: "whatsapp" as const, originalBody: "Photo from the final match.", consent: true, status: "proofreading" as const },
     { title: "बधाई: बोर्ड परीक्षा में 95%", authorName: "नमूना परिवार", unit: "A-305", category: "milestone", language: "hi", source: "form" as const, originalBody: "हमारी बेटी ने बोर्ड परीक्षा में 95% अंक प्राप्त किए।", consent: false },
   ];
   await db.insert(schema.contentItems).values(
-    subs.map((s, i) => ({ orgId: org.id, issueId: issue.id, number: i + 1, body: s.originalBody, ...s })),
+    subs.map((s, i) => ({ orgId: org.id, issueId: issue.id, number: i + 1, body: s.originalBody, originalTitle: s.title, ...s })),
   );
 
   console.log(`Seeded TFCA with issue ${issue.year} (${pageDefs.length} pages).`);

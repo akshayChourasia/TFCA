@@ -10,7 +10,7 @@ export const CATEGORIES = {
 export type Category = keyof typeof CATEGORIES;
 
 export const LANGUAGES = { hi: "Hindi", en: "English", both: "Hindi + English" } as const;
-export const SOURCES = { form: "Web form", whatsapp: "WhatsApp", paper: "Paper", email: "Email" } as const;
+export const SOURCES = { form: "Web form", whatsapp: "WhatsApp", paper: "Paper", email: "Email", docx: "Word file" } as const;
 
 export const SUBMISSION_STATUSES = {
   received: "Received",
