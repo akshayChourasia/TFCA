@@ -18,7 +18,7 @@ export async function loadIssue(orgId: string, issueId: string) {
   const issue = await db.query.issues.findFirst({
     where: and(eq(schema.issues.id, issueId), eq(schema.issues.orgId, orgId)),
   });
-  if (!issue) return null;
+  if (!issue || issue.deletedAt) return null;
   const org = await db.query.organizations.findFirst({ where: eq(schema.organizations.id, orgId) });
   if (!org) return null;
 

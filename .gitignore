@@ -42,3 +42,6 @@ next-env.d.ts
 /public/uploads/
 !.env.example
 *.tsbuildinfo
+
+# private files in development (kept print PDFs)
+/.data/

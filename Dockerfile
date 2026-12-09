@@ -21,7 +21,8 @@ ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
     PORT=3000 \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
-    UPLOAD_DIR=/data/uploads
+    UPLOAD_DIR=/data/uploads \
+    DATA_DIR=/data/private
 
 # Ghostscript for PDF/X, plus Chromium (the exact build playwright-core
 # expects) and the system libraries it needs.
@@ -40,6 +41,6 @@ COPY --from=build /app/drizzle ./drizzle
 
 # Runs as root: hosts such as Railway mount volumes owned by root, and
 # photos are written to the volume at /data.
-RUN mkdir -p /data/uploads
+RUN mkdir -p /data/uploads /data/private
 EXPOSE 3000
 CMD ["node", "server.js"]

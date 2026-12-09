@@ -1,27 +1,58 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { and, count, desc, eq, isNull } from "drizzle-orm";
+import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { ROLE_LABELS, can } from "@/lib/roles";
+import { readOnlyReason } from "@/lib/issue-state";
 import { logout } from "@/app/auth-actions";
+import { Sidebar, StatusStrip, TopBar, type NavItem, type ShellIssue } from "@/components/Shell";
 
 export default async function StudioLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
   if (user.mustChangePassword) redirect("/account?first=1");
-  const link = "rounded px-3 py-2 hover:bg-white/10";
+
+  const rows = await db
+    .select({
+      id: schema.issues.id,
+      title: schema.issues.title,
+      year: schema.issues.year,
+      status: schema.issues.status,
+      archivedAt: schema.issues.archivedAt,
+      deletedAt: schema.issues.deletedAt,
+      lockedAt: schema.issues.lockedAt,
+      pageCount: count(schema.pages.id),
+    })
+    .from(schema.issues)
+    .leftJoin(schema.pages, eq(schema.pages.issueId, schema.issues.id))
+    .where(and(eq(schema.issues.orgId, user.org.id), isNull(schema.issues.deletedAt)))
+    .groupBy(schema.issues.id)
+    .orderBy(desc(schema.issues.year), desc(schema.issues.createdAt));
+  // Active issues first in the switcher; archived ones stay reachable after them.
+  const issues: ShellIssue[] = [...rows.filter((r) => !r.archivedAt), ...rows.filter((r) => r.archivedAt)].map((r) => ({
+    id: r.id,
+    title: r.title,
+    year: r.year,
+    status: r.status,
+    pageCount: Number(r.pageCount),
+    readOnly: r.lockedAt ? "Locked after printing" : r.archivedAt ? "Archived" : readOnlyReason(r) ? "Read only" : null,
+  }));
+
+  const nav: NavItem[] = [
+    { group: "Production", label: "Issues & flatplan", href: "/issues" },
+    { group: "Production", label: "Templates", href: null },
+    { group: "Content & community", label: "Submissions", href: null },
+    { group: "Content & community", label: "Editorial desk", href: null },
+    { group: "Content & community", label: "Members & directory", href: null },
+    ...(can(user.role, "ads.manage") ? [{ group: "Publishing", label: "Advertisers & CRM", href: "/advertisers" }] : []),
+    { group: "Publishing", label: "Preflight & export", href: issues[0] && can(user.role, "export") ? `/issues/${issues[0].id}/export` : null },
+    ...(can(user.role, "team.manage") ? [{ group: "Settings", label: "Team & logins", href: "/team" }] : []),
+  ];
+
   return (
     <div className="min-h-screen flex">
-      <aside className="w-56 shrink-0 bg-[#1d2b4f] text-white flex flex-col">
-        <div className="px-5 py-5 border-b border-white/10">
-          <div className="text-xs uppercase tracking-widest text-white/60">Magazine Studio</div>
-          <div className="text-lg font-semibold leading-tight mt-1">{user.org.name}</div>
-        </div>
-        <nav className="flex flex-col p-3 gap-1 text-sm">
-          <Link className={link} href="/issues">Issues</Link>
-          <span className="rounded px-3 py-2 text-white/40" title="Coming in a later release">Content inbox</span>
-          {can(user.role, "ads.manage") && <Link className={link} href="/advertisers">Advertisers</Link>}
-          <span className="rounded px-3 py-2 text-white/40" title="Coming in a later release">Members</span>
-          {can(user.role, "team.manage") && <Link className={link} href="/team">Team & logins</Link>}
-        </nav>
+      <aside className="w-60 shrink-0 bg-[#1d2b4f] text-white flex flex-col sticky top-0 h-screen overflow-y-auto">
+        <Sidebar items={nav} orgName={user.org.name} />
         <div className="mt-auto border-t border-white/10 p-4 text-sm">
           <div className="font-semibold">{user.name}</div>
           <div className="text-white/60">{ROLE_LABELS[user.role]}</div>
@@ -33,7 +64,11 @@ export default async function StudioLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
       </aside>
-      <main className="flex-1 min-w-0">{children}</main>
+      <div className="flex-1 min-w-0 flex flex-col">
+        <TopBar issues={issues} canExport={can(user.role, "export")} />
+        <main className="flex-1 min-w-0">{children}</main>
+        <StatusStrip issues={issues} />
+      </div>
     </div>
   );
 }

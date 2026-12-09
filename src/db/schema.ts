@@ -158,6 +158,15 @@ export const issues = pgTable(
     trimWidthMm: integer("trim_width_mm").notNull().default(210),
     trimHeightMm: integer("trim_height_mm").notNull().default(297),
     bleedMm: integer("bleed_mm").notNull().default(3),
+    /** Archived issues are read-only and hidden from the main list. */
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    /** In the trash; removed for good 30 days after this. */
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    /** Frozen after printing; the PDF sent to the printer is kept. */
+    lockedAt: timestamp("locked_at", { withTimezone: true }),
+    lockedById: uuid("locked_by_id").references(() => teamUsers.id, { onDelete: "set null" }),
+    /** File name of the kept print PDF inside DATA_DIR/<org>/printed. */
+    printedPdf: text("printed_pdf"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("issues_org").on(t.orgId)],
