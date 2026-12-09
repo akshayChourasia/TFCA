@@ -84,6 +84,8 @@ export const ACTIVITY_KINDS: Record<string, { label: string; restore?: string }>
   "issue.lock": { label: "Issue locked" },
   "issue.unlock": { label: "Issue unlocked" },
   "issue.clone": { label: "Issue cloned" },
+  "issue.create": { label: "Issue created" },
+  "issue.template": { label: "Issue template saved" },
   "content.edit": { label: "Entry edited", restore: "Restore this text" },
   "content.approve": { label: "Entry approved" },
   "member.delete": { label: "Member removed", restore: "Bring the member back" },

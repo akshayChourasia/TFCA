@@ -12,6 +12,7 @@ import { assertEditable } from "@/lib/issue-state";
 import { FILLERS } from "@/lib/flatplan";
 import { boxSchema } from "@/lib/box-schema";
 import { logActivity, pageSnapshot } from "@/lib/activity";
+import { planPageOf, plansFor, type PlanPage } from "@/lib/issue-plans";
 
 const { issues, pages } = schema;
 
@@ -43,28 +44,92 @@ async function renumber(issueId: string) {
 }
 
 export async function createIssue(formData: FormData) {
-  const org = (await requirePermission("issues.manage")).org;
+  const user = await requirePermission("issues.manage");
+  const org = user.org;
   const input = z
-    .object({ title: z.string().min(1), year: z.coerce.number().int().min(2000).max(2100), editionLabel: z.string().optional() })
+    .object({
+      title: z.string().min(1),
+      year: z.coerce.number().int().min(2000).max(2100),
+      editionLabel: z.string().optional(),
+      plan: z.string().optional(),
+    })
     .parse(Object.fromEntries(formData));
-  const [issue] = await db
-    .insert(issues)
-    .values({ orgId: org.id, title: input.title, year: input.year, editionLabel: input.editionLabel || null })
-    .returning();
 
-  // Start with the skeleton of a typical issue: cover, contents, team, then 1 story page.
-  const starter = ["cover", "contents", "team", "story"];
-  await db.insert(pages).values(
-    starter.map((key, i) => ({
-      orgId: org.id,
-      issueId: issue.id,
-      position: i,
-      templateKey: key,
-      data: {},
-      status: "draft" as const,
-    })),
-  );
+  // The page plan: a built-in issue template, one saved from an earlier issue, or the 4-page starter.
+  let plan: PlanPage[] = ["cover", "contents", "team", "story"].map((templateKey) => ({ templateKey, section: null, data: {} }));
+  let from = "";
+  if (input.plan?.startsWith("saved:")) {
+    const saved = await db.query.issueTemplates.findFirst({
+      where: and(eq(schema.issueTemplates.id, input.plan.slice(6)), eq(schema.issueTemplates.orgId, org.id)),
+    });
+    if (!saved) throw new Error("That issue template no longer exists");
+    plan = saved.pages;
+    from = saved.name;
+  } else if (input.plan) {
+    const builtIn = plansFor(org.slug).find((p) => p.key === input.plan);
+    if (!builtIn) throw new Error("Unknown issue template");
+    plan = builtIn.pages;
+    from = builtIn.name;
+  }
+
+  const issue = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(issues)
+      .values({ orgId: org.id, title: input.title, year: input.year, editionLabel: input.editionLabel || null })
+      .returning();
+    await tx.insert(pages).values(
+      plan
+        .filter((p) => TEMPLATES.some((t) => t.key === p.templateKey))
+        .map((p, i) => ({
+          orgId: org.id,
+          issueId: row.id,
+          position: i,
+          templateKey: p.templateKey,
+          section: p.section,
+          data: structuredClone(p.data),
+          status: "draft" as const,
+        })),
+    );
+    return row;
+  });
+  await logActivity(user, {
+    kind: "issue.create",
+    summary: `${input.title} ${input.year} created${from ? ` from ${from}` : ""}`,
+    entityType: "issue",
+    entityId: issue.id,
+    issueId: issue.id,
+  });
   redirect(`/issues/${issue.id}`);
+}
+
+/** Saves an issue's page plan (designs, sections, headlines, ad layouts; no text or photos) as an issue template. */
+export async function saveIssueTemplate(issueId: string, name: string) {
+  const user = await requirePermission("issues.manage");
+  const n = z.string().trim().min(1, "Give the template a name").max(120).parse(name);
+  const issue = await db.query.issues.findFirst({ where: and(eq(issues.id, issueId), eq(issues.orgId, user.org.id)) });
+  if (!issue) throw new Error("Issue not found");
+  const rows = await db.query.pages.findMany({ where: eq(pages.issueId, issue.id), orderBy: asc(pages.position) });
+  if (!rows.length) throw new Error("This issue has no pages to save");
+  const [tpl] = await db
+    .insert(schema.issueTemplates)
+    .values({
+      orgId: user.org.id,
+      name: n,
+      description: `${rows.length} pages, from ${issue.title} ${issue.year}`,
+      pages: rows.map(planPageOf),
+      sourceIssueId: issue.id,
+      createdById: user.id,
+    })
+    .returning();
+  await logActivity(user, { kind: "issue.template", summary: `Issue template "${n}" saved from ${issue.title} ${issue.year}`, entityType: "issue", entityId: issue.id, issueId: issue.id });
+  revalidatePath("/issues");
+  return tpl.id;
+}
+
+export async function deleteIssueTemplate(id: string) {
+  const user = await requirePermission("issues.manage");
+  await db.delete(schema.issueTemplates).where(and(eq(schema.issueTemplates.id, id), eq(schema.issueTemplates.orgId, user.org.id)));
+  revalidatePath("/issues");
 }
 
 export async function addPage(issueId: string, templateKey: string, afterPosition: number | null) {

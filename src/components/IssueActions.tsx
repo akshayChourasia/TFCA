@@ -13,6 +13,7 @@ import {
   unlockIssue,
 } from "@/app/(studio)/issue-actions";
 import { ISSUE_STATUSES, ISSUE_STATUS_LABELS } from "@/lib/issue-state";
+import { deleteIssueTemplate, saveIssueTemplate } from "@/app/(studio)/actions";
 
 type Row = { id: string; title: string; year: number; status: string; archived: boolean; trashed: boolean; locked: boolean };
 type Perms = { manage: boolean; admin: boolean };
@@ -36,7 +37,9 @@ function useRun() {
 export function IssueRowActions({ issue, perms }: { issue: Row; perms: Perms }) {
   const router = useRouter();
   const { pending, error, run } = useRun();
-  const [panel, setPanel] = useState<null | "clone" | "trash" | "purge">(null);
+  const [panel, setPanel] = useState<null | "clone" | "template" | "trash" | "purge">(null);
+  const [tplName, setTplName] = useState(`${issue.title} ${issue.year} plan`);
+  const [saved, setSaved] = useState(false);
   const [year, setYear] = useState(String(issue.year + 1));
   const [confirm, setConfirm] = useState("");
   const link = "underline disabled:opacity-50";
@@ -94,6 +97,11 @@ export function IssueRowActions({ issue, perms }: { issue: Row; perms: Perms }) 
           </button>
         )}
         {perms.manage && (
+          <button className={`${link} text-[#006398]`} disabled={pending} onClick={() => { setSaved(false); setPanel(panel === "template" ? null : "template"); }}>
+            Save as issue template
+          </button>
+        )}
+        {perms.manage && (
           <button className={`${link} text-neutral-700`} disabled={pending} onClick={() => run(() => archiveIssue(issue.id, !issue.archived))}>
             {issue.archived ? "Move to active" : "Archive"}
           </button>
@@ -123,6 +131,30 @@ export function IssueRowActions({ issue, perms }: { issue: Row; perms: Perms }) 
             Create copy
           </button>
           <span className="max-w-56 text-neutral-500">Same pages, sections and rate card. Stories and photos start empty.</span>
+        </div>
+      )}
+      {panel === "template" && (
+        <div className="mt-1 flex flex-wrap items-center gap-2 rounded border bg-neutral-50 p-2">
+          <label>
+            Template name{" "}
+            <input value={tplName} onChange={(e) => setTplName(e.target.value)} className="w-56 rounded border px-1.5 py-1" />
+          </label>
+          <button
+            className="rounded bg-[#1b365d] px-2.5 py-1 font-semibold text-white disabled:opacity-50"
+            disabled={pending || !tplName.trim()}
+            onClick={() =>
+              run(async () => {
+                await saveIssueTemplate(issue.id, tplName);
+                setSaved(true);
+                router.refresh();
+              })
+            }
+          >
+            Save template
+          </button>
+          <span className="max-w-64 text-neutral-500">
+            {saved ? "Saved. Pick it under Start from when you create an issue." : "Keeps page order, designs, sections, headlines and ad layouts. No text or photos."}
+          </span>
         </div>
       )}
       {panel === "trash" && (
@@ -242,5 +274,24 @@ export function LockPanel(props: { issueId: string; locked: boolean; lockedLabel
       )}
       {error && <div className="mt-2 text-rose-700">{error}</div>}
     </div>
+  );
+}
+
+/** Remove a saved issue template (built-in ones can't be removed). */
+export function DeleteIssueTemplate({ id, name }: { id: string; name: string }) {
+  const { pending, error, run } = useRun();
+  const [sure, setSure] = useState(false);
+  return sure ? (
+    <span className="flex items-center gap-2 text-xs">
+      <button className="rounded bg-rose-700 px-2 py-1 font-semibold text-white disabled:opacity-50" disabled={pending} onClick={() => run(() => deleteIssueTemplate(id))}>
+        Remove {name}
+      </button>
+      <button className="underline" onClick={() => setSure(false)}>Keep</button>
+      {error && <span className="text-rose-700">{error}</span>}
+    </span>
+  ) : (
+    <button className="text-xs text-rose-700 underline" onClick={() => setSure(true)}>
+      Remove
+    </button>
   );
 }

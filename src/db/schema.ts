@@ -525,3 +525,19 @@ export const deadlines = pgTable(
   },
   (t) => [index("deadlines_issue").on(t.issueId)],
 );
+
+/** A saved page plan that new issues can start from (see src/lib/issue-plans.ts). */
+export const issueTemplates = pgTable(
+  "issue_templates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    pages: jsonb("pages").$type<{ templateKey: string; section: string | null; data: Record<string, unknown> }[]>().notNull(),
+    sourceIssueId: uuid("source_issue_id").references((): AnyPgColumn => issues.id, { onDelete: "set null" }),
+    createdById: uuid("created_by_id").references(() => teamUsers.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("issue_templates_org").on(t.orgId)],
+);
