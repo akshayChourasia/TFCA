@@ -69,13 +69,13 @@ export default async function ExportPage(props: PageProps<"/issues/[issueId]/exp
                 <p className="text-amber-700">No print order yet. Add the printer on Budget & printing so the job sheet has paper and copies.</p>
               )}
               <div className="mt-2 flex flex-wrap gap-2">
-                <Link href={`/issues/${issue.id}/job-sheet`} className="rounded border px-3 py-1.5">Open job sheet</Link>
+                <Link href={`/issues/${issue.id}/job-sheet`} className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5">Open job sheet</Link>
                 {can(user.role, "budget.manage") && (
-                  <Link href={`/issues/${issue.id}/budget`} className="rounded border px-3 py-1.5">Print order</Link>
+                  <Link href={`/issues/${issue.id}/budget`} className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5">Print order</Link>
                 )}
                 {order?.phone && (
                   <a
-                    className="rounded border px-3 py-1.5 text-emerald-700"
+                    className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 text-emerald-700"
                     target="_blank"
                     rel="noreferrer"
                     href={`https://wa.me/91${order.phone.replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(`Namaste, the print PDF and job sheet for ${title} (${loaded.pages.length} pages) are ready. Sending them now.`)}`}

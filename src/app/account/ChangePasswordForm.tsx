@@ -30,7 +30,7 @@ export function ChangePasswordForm() {
         <input name="confirm" type="password" autoComplete="new-password" minLength={8} required className={input} />
       </label>
       {state?.error && <div className="rounded bg-rose-50 px-3 py-2 text-rose-800">{state.error}</div>}
-      <button disabled={pending} className="w-full rounded bg-[#8b1e2d] px-4 py-2 font-semibold text-white disabled:opacity-50">
+      <button disabled={pending} className="w-full rounded bg-primary-container px-4 py-2 font-semibold text-white disabled:opacity-50">
         {pending ? "Saving…" : "Save password"}
       </button>
     </form>

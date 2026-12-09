@@ -266,7 +266,7 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
             <BatchInvoicesButton issueId={issue.id} count={toInvoice} />
             <Link
               href={`/advertisers?view=pipeline&issue=${issue.id}${dueOnly ? "" : "&due=1"}`}
-              className={`rounded border px-3 py-1.5 ${dueOnly ? "border-[#1b365d] bg-sky-50" : "bg-white"}`}
+              className={`rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 ${dueOnly ? "border-[#1b365d] bg-sky-50" : "bg-white"}`}
             >
               Follow-ups due{dueCount ? ` (${dueCount})` : ""}
             </Link>

@@ -174,7 +174,7 @@ export function EditPane(props: { item: DeskItem; rules: StyleRule[]; pages: Des
             Apply house style
           </button>
           <button
-            className={`rounded border px-3 py-1 ${showChanges ? "border-[#1b365d] bg-sky-50" : "bg-white"}`}
+            className={`rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1 ${showChanges ? "border-[#1b365d] bg-sky-50" : "bg-white"}`}
             onClick={() => setShowChanges(!showChanges)}
             aria-pressed={showChanges}
           >

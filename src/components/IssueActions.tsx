@@ -197,7 +197,7 @@ export function LockPanel(props: { issueId: string; locked: boolean; lockedLabel
               </a>
             )}
             {props.canLock && (
-              <button className="rounded border px-3 py-1.5 disabled:opacity-50" disabled={pending} onClick={() => run(() => unlockIssue(props.issueId))}>
+              <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 disabled:opacity-50" disabled={pending} onClick={() => run(() => unlockIssue(props.issueId))}>
                 Unlock for changes
               </button>
             )}
@@ -211,7 +211,7 @@ export function LockPanel(props: { issueId: string; locked: boolean; lockedLabel
           </p>
           {props.canLock ? (
             <button
-              className="mt-3 rounded bg-[#8b1e2d] px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+              className="mt-3 rounded bg-primary-container px-3 py-1.5 font-semibold text-white disabled:opacity-50"
               disabled={pending}
               onClick={() => lock(false)}
             >

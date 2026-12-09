@@ -115,7 +115,7 @@ export function BudgetLineRow({ line }: { line: LineRow }) {
               <button className="ml-1 text-neutral-500 underline" onClick={() => run(() => setLinePaid(line.id, null))}>Undo</button>
             </div>
           ) : (
-            <button className="rounded border px-2 py-1" onClick={() => setPaying(!paying)}>
+            <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1" onClick={() => setPaying(!paying)}>
               Mark {paidWord.toLowerCase()}
             </button>
           )}
@@ -319,7 +319,7 @@ export function PrintOrderCard({ order, exportHref }: { order: OrderRow; exportH
             </div>
           ) : (
             (order.finalInr ?? order.quoteInr) !== null && (
-              <button className="mt-1 rounded border px-2 py-0.5 text-xs" onClick={() => run(() => setPrintPaid(order.id, todayIST()))}>Mark paid</button>
+              <button className="mt-1 rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-0.5 text-xs" onClick={() => run(() => setPrintPaid(order.id, todayIST()))}>Mark paid</button>
             )
           )}
         </div>
@@ -354,18 +354,18 @@ export function PrintOrderCard({ order, exportHref }: { order: OrderRow; exportH
           </>
         )}
         {at > 0 && !cancelled && (
-          <button className="rounded border px-2 py-1" onClick={() => run(() => setPrintStep(order.id, PRINT_STEPS[at - 1].key, order.steps[PRINT_STEPS[at - 1].key] ?? date))}>
+          <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1" onClick={() => run(() => setPrintStep(order.id, PRINT_STEPS[at - 1].key, order.steps[PRINT_STEPS[at - 1].key] ?? date))}>
             Step back
           </button>
         )}
         {(order.status === "approved" || order.status === "files_sent") && (
-          <a href={exportHref} className="rounded border px-2 py-1 text-[#006398]">Get print PDF</a>
+          <a href={exportHref} className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1 text-[#006398]">Get print PDF</a>
         )}
-        <button className="rounded border px-2 py-1" onClick={() => setEditing(!editing)}>{editing ? "Close" : "Edit"}</button>
+        <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1" onClick={() => setEditing(!editing)}>{editing ? "Close" : "Edit"}</button>
         {cancelled ? (
-          <button className="rounded border px-2 py-1" onClick={() => run(() => setPrintStep(order.id, "quote_requested", todayIST()))}>Reopen</button>
+          <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1" onClick={() => run(() => setPrintStep(order.id, "quote_requested", todayIST()))}>Reopen</button>
         ) : (
-          <button className="rounded border px-2 py-1" onClick={() => run(() => setPrintStep(order.id, "cancelled", todayIST()))}>Cancel order</button>
+          <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1" onClick={() => run(() => setPrintStep(order.id, "cancelled", todayIST()))}>Cancel order</button>
         )}
         {cancelled && <button className="text-rose-700 underline" onClick={() => run(() => deletePrintOrder(order.id))}>Delete</button>}
       </div>

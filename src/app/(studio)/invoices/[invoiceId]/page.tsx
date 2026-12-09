@@ -37,7 +37,7 @@ export default async function InvoicePage(props: PageProps<"/invoices/[invoiceId
         </span>
       </div>
       <div className="mt-4 flex flex-wrap gap-3 text-sm">
-        <a href={`/api/invoices/${invoice.id}/pdf`} className="rounded bg-[#8b1e2d] px-4 py-2 font-semibold text-white">
+        <a href={`/api/invoices/${invoice.id}/pdf`} className="rounded bg-primary-container px-4 py-2 font-semibold text-white">
           Download {paid ? "receipt" : "invoice"} PDF
         </a>
         {waPhone && (

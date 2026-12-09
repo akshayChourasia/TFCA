@@ -158,7 +158,7 @@ export function PageEditor({
                 </button>
                 <button
                   disabled={locked || pending}
-                  className="rounded border px-3 py-1.5 disabled:opacity-50"
+                  className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 disabled:opacity-50"
                   onClick={() =>
                     start(async () => {
                       await savePage(pageId, { data, section: section || null, templateKey, status });
@@ -260,7 +260,7 @@ export function PageEditor({
           <button
             onClick={save}
             disabled={pending || saved}
-            className="rounded bg-[#8b1e2d] px-5 py-2 font-semibold text-white disabled:opacity-50"
+            className="rounded bg-primary-container px-5 py-2 font-semibold text-white disabled:opacity-50"
           >
             {pending ? "Saving…" : saved ? "Saved" : "Save (Ctrl+S)"}
           </button>
@@ -439,7 +439,7 @@ function ImageField({ label, value, onChange }: { label: string; value: string; 
             }}
           />
         </label>
-        <button type="button" className="shrink-0 rounded border px-3 py-1.5" onClick={() => setPicking(true)}>
+        <button type="button" className="shrink-0 rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5" onClick={() => setPicking(true)}>
           Library
         </button>
       </div>

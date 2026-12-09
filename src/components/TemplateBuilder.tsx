@@ -169,7 +169,7 @@ export function TemplateBuilder(props: {
                 {PALETTE.map((p) => (
                   <li key={p.key}>
                     <button
-                      className="w-full rounded border px-2 py-1.5 text-left hover:border-[#1b365d] disabled:opacity-50"
+                      className="w-full rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1.5 text-left hover:border-[#1b365d] disabled:opacity-50"
                       disabled={mode === "simulate"}
                       onClick={() => {
                         const z = boxes.reduce((m, b) => Math.max(m, b.z ?? 0), 0) + 1;

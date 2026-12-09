@@ -108,7 +108,7 @@ export function DeadlineRow({ d, team, canEdit, issueTitle }: { d: DeadlineView;
               ))}
             </select>
             {!done && (
-              <a href={wa} target="_blank" rel="noreferrer" className="rounded border px-2 py-1 text-emerald-700" onClick={() => run(() => markReminded(d.id))}>
+              <a href={wa} target="_blank" rel="noreferrer" className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1 text-emerald-700" onClick={() => run(() => markReminded(d.id))}>
                 Remind
               </a>
             )}

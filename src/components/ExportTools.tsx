@@ -137,7 +137,7 @@ export function ReaderPanel(props: {
             <a href={url} target="_blank" rel="noreferrer" className="block break-all text-[#006398] underline">{url}</a>
             <div className="flex flex-wrap gap-2">
               <button
-                className="rounded border px-2 py-1"
+                className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1"
                 onClick={async () => {
                   await navigator.clipboard.writeText(url);
                   setCopied(true);
@@ -146,9 +146,9 @@ export function ReaderPanel(props: {
               >
                 {copied ? "Copied" : "Copy link"}
               </button>
-              <a href={wa} target="_blank" rel="noreferrer" className="rounded border px-2 py-1 text-emerald-700">Share on WhatsApp</a>
+              <a href={wa} target="_blank" rel="noreferrer" className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1 text-emerald-700">Share on WhatsApp</a>
               {props.qr && (
-                <a href={props.qr} download={`${props.title}-QR.png`} className="rounded border px-2 py-1">Download QR</a>
+                <a href={props.qr} download={`${props.title}-QR.png`} className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1">Download QR</a>
               )}
             </div>
             {props.canPublish && (

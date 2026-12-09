@@ -40,7 +40,7 @@ export function ExportPanel({ issueId, canOverride }: { issueId: string; canOver
         <button
           onClick={() => run("print")}
           disabled={!!busy}
-          className="flex-1 rounded bg-[#8b1e2d] px-3 py-2 font-semibold text-white disabled:opacity-50"
+          className="flex-1 rounded bg-primary-container px-3 py-2 font-semibold text-white disabled:opacity-50"
           title="CMYK PDF/X with 3 mm bleed, for the printer"
         >
           {busy === "print" ? "Preparing…" : "Print PDF (for printer)"}

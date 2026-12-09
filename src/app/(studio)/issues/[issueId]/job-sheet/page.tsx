@@ -98,7 +98,7 @@ export default async function JobSheetPage(props: PageProps<"/issues/[issueId]/j
           </tbody>
         </table>
 
-        <h2 className="mt-8 font-semibold">Page list</h2>
+        <h2 className="mt-8 font-bold text-primary">Page list</h2>
         <table className="mt-2 w-full text-xs" aria-label="Page list">
           <thead className="border-b text-left text-neutral-500">
             <tr>
@@ -119,7 +119,7 @@ export default async function JobSheetPage(props: PageProps<"/issues/[issueId]/j
         </table>
         {order?.notes && (
           <>
-            <h2 className="mt-6 font-semibold">Notes for the printer</h2>
+            <h2 className="mt-6 font-bold text-primary">Notes for the printer</h2>
             <p className="mt-1 whitespace-pre-wrap">{order.notes}</p>
           </>
         )}

@@ -168,7 +168,7 @@ export function PhotoPicker({ onPick, onClose }: { onPick: (url: string) => void
       <div className="max-h-[80vh] w-full max-w-3xl overflow-auto rounded-lg bg-white p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2">
           <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search photos" aria-label="Search photos" className="flex-1 rounded border px-3 py-1.5 text-sm" />
-          <button className="rounded border px-3 py-1.5 text-sm" onClick={onClose}>Close</button>
+          <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 text-sm" onClick={onClose}>Close</button>
         </div>
         {list === null ? (
           <p className="mt-4 text-sm text-neutral-500">Loading…</p>

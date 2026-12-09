@@ -192,7 +192,7 @@ export function StartFromBuiltIn({ baseKey, name, section }: { baseKey: string; 
   return (
     <div className="text-xs">
       <button
-        className="rounded border px-2 py-1 disabled:opacity-50"
+        className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1 disabled:opacity-50"
         disabled={pending}
         onClick={() => run(async () => router.push(`/templates/${await createTemplate({ name: `My ${name}`, section: section ?? undefined, start: "over", baseKey })}`))}
       >

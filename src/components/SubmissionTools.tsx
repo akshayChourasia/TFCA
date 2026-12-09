@@ -88,14 +88,14 @@ export function SubmissionControls(props: {
       )}
       <div className="flex flex-wrap gap-2">
         <button
-          className="rounded border px-3 py-1.5 disabled:opacity-50"
+          className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 disabled:opacity-50"
           disabled={pending}
           onClick={() => run(() => setSubmissionStatus(props.id, "proofreading"))}
         >
           Send to proofreading
         </button>
         {wa && (
-          <a className="rounded border px-3 py-1.5 text-emerald-800" href={wa} target="_blank" rel="noreferrer">
+          <a className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 text-emerald-800" href={wa} target="_blank" rel="noreferrer">
             Message on WhatsApp
           </a>
         )}

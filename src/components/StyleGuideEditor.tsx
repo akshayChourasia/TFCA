@@ -62,7 +62,7 @@ export function StyleGuideEditor({ rules, canEdit }: { rules: StyleRule[]; canEd
         {canEdit ? (
           <div className="mt-2 flex items-center gap-3">
             <button
-              className="rounded border px-3 py-1.5"
+              className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5"
               onClick={() => {
                 setRows([...rows, { key: nextKey, find: "", replace: "", note: "" }]);
                 setNextKey(nextKey + 1);
@@ -92,7 +92,7 @@ export function StyleGuideEditor({ rules, canEdit }: { rules: StyleRule[]; canEd
           <p className="mt-2 text-xs text-neutral-500">Only chief editors, proofreaders and admins can change the style guide.</p>
         )}
 
-        <h2 className="mt-6 font-semibold">Built-in punctuation rules</h2>
+        <h2 className="mt-6 font-bold text-primary">Built-in punctuation rules</h2>
         <ul className="mt-1 list-disc space-y-1 pl-5 text-neutral-700">
           <li><mark className="rounded-sm bg-amber-200">.</mark> A Roman full stop after Hindi text becomes a danda (।).</li>
           <li><mark className="rounded-sm bg-neutral-300">&nbsp;</mark> No space before a danda or comma, and no double spaces.</li>

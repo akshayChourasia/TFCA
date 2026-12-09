@@ -99,7 +99,7 @@ export default async function IssuesPage(props: PageProps<"/issues">) {
           Edition
           <input name="editionLabel" placeholder="द्वितीय संस्करण" className="mt-1 w-full rounded border px-3 py-2" />
         </label>
-        <button className="sm:col-span-4 justify-self-start rounded bg-[#8b1e2d] px-4 py-2 text-white font-semibold">
+        <button className="sm:col-span-4 justify-self-start rounded bg-primary-container px-4 py-2 text-white font-semibold">
           Create issue
         </button>
       </form>

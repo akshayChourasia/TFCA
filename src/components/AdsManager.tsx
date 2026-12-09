@@ -247,7 +247,7 @@ function BookingRowView({ row, adPages }: { row: BookingRow; adPages: { id: stri
                 router.push(`/invoices/${id}`);
               })
             }
-            className="rounded border border-[#8b1e2d] px-2 py-1 text-[#8b1e2d] disabled:opacity-40"
+            className="rounded border border-danger px-2 py-1 text-danger disabled:opacity-40"
             title={row.priceInr <= 0 ? "Set a price first" : undefined}
           >
             Create invoice

@@ -127,7 +127,7 @@ function MemberForm({ initial, onSaved, onCancel, id }: { initial?: MemberRowDat
           {pending ? "Saving…" : id ? "Save member" : "Add member"}
         </button>
         {onCancel && (
-          <button type="button" onClick={onCancel} className="rounded border px-4 py-2">Cancel</button>
+          <button type="button" onClick={onCancel} className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-4 py-2">Cancel</button>
         )}
       </div>
     </form>
@@ -145,7 +145,7 @@ export function AddMemberButton() {
     );
   return (
     <div className="card p-4">
-      <h2 className="mb-3 font-semibold">New member</h2>
+      <h2 className="mb-3 font-bold text-primary">New member</h2>
       <MemberForm id={null} onSaved={() => (setOpen(false), router.refresh())} onCancel={() => setOpen(false)} />
     </div>
   );

@@ -100,9 +100,9 @@ export function PipelineCard({ b, origin, orgName }: { b: CardBooking; origin: s
             <option key={k} value={k}>{v}</option>
           ))}
         </select>
-        <button className="rounded border px-2 py-1" onClick={() => setOpen(open === "follow" ? null : "follow")}>Follow-up</button>
+        <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1" onClick={() => setOpen(open === "follow" ? null : "follow")}>Follow-up</button>
         {b.artworkUrl && (
-          <button className="rounded border px-2 py-1" onClick={() => setOpen(open === "proof" ? null : "proof")}>
+          <button className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1" onClick={() => setOpen(open === "proof" ? null : "proof")}>
             Proof link
           </button>
         )}
@@ -311,7 +311,7 @@ export function RenewalActions(props: { issueId: string; advertiserId: string; p
         Ping on WhatsApp
       </a>
       <button
-        className="rounded border px-2 py-1 disabled:opacity-50"
+        className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-2 py-1 disabled:opacity-50"
         disabled={pending || booked}
         onClick={() =>
           run(async () => {
