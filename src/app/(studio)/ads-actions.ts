@@ -4,6 +4,7 @@ import { and, eq, like, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db, schema } from "@/db";
+import { assertEditable, readOnlyReason } from "@/lib/issue-state";
 import { requirePermission } from "@/lib/auth";
 import { PAYMENT_METHODS, SLOTS } from "@/lib/money";
 
@@ -129,6 +130,8 @@ export async function deleteBooking(bookingId: string) {
 /** Puts a booking on an ad page (or takes it off with `pageId = null`). */
 export async function placeBooking(bookingId: string, pageId: string | null) {
   const { org, booking } = await ownedBooking(bookingId);
+  const issue = await db.query.issues.findFirst({ where: eq(issues.id, booking.issueId) });
+  if (issue) assertEditable(issue);
   if (pageId) {
     const page = await db.query.pages.findFirst({
       where: and(eq(pages.id, pageId), eq(pages.orgId, org.id), eq(pages.issueId, booking.issueId)),
@@ -151,6 +154,9 @@ const LAYOUT_FOR_SLOTS: Record<number, string> = { 1: "full", 2: "halves", 3: "h
 async function syncPageSlot(pageId: string) {
   const page = await db.query.pages.findFirst({ where: eq(pages.id, pageId) });
   if (!page || page.templateKey !== "ads") return;
+  // A locked, archived or trashed issue keeps its pages exactly as they are.
+  const issue = await db.query.issues.findFirst({ where: eq(issues.id, page.issueId) });
+  if (!issue || readOnlyReason(issue)) return;
   const placed = await db.query.adBookings.findMany({
     where: eq(adBookings.pageId, pageId),
   });

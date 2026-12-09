@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { can } from "@/lib/roles";
 import { loadIssue } from "@/lib/issue-data";
+import { readOnlyReason } from "@/lib/issue-state";
 import { PageEditor } from "@/components/PageEditor";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function EditPage(props: PageProps<"/issues/[issueId]/pages
   const idx = loaded.pages.indexOf(page);
   const prev = loaded.pages[idx - 1];
   const next = loaded.pages[idx + 1];
+  const readOnly = readOnlyReason(loaded.issue);
 
   return (
     <div className="p-6">
@@ -27,6 +29,7 @@ export default async function EditPage(props: PageProps<"/issues/[issueId]/pages
         <span className="font-semibold">Page {page.pageNumber}</span>
         {next && <Link className="hover:underline" href={`/issues/${issueId}/pages/${next.id}`}>Page {next.pageNumber} ›</Link>}
       </div>
+      {readOnly && <div className="mt-3 rounded border border-neutral-300 bg-neutral-100 px-4 py-2 text-sm text-neutral-800">{readOnly}</div>}
       <PageEditor
         key={page.id}
         pageId={page.id}
@@ -34,7 +37,7 @@ export default async function EditPage(props: PageProps<"/issues/[issueId]/pages
         mode={page.mode}
         boxes={page.boxes}
         ctx={{ ...loaded.ctx, pageNumber: page.pageNumber }}
-        perms={{ edit: can(user.role, "pages.edit"), approve: can(user.role, "pages.approve"), lock: can(user.role, "pages.lock") }}
+        perms={{ edit: can(user.role, "pages.edit") && !readOnly, approve: can(user.role, "pages.approve") && !readOnly, lock: can(user.role, "pages.lock") && !readOnly }}
       />
     </div>
   );

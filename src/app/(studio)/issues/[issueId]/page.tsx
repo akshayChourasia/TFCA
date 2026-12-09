@@ -5,7 +5,7 @@ import { can } from "@/lib/roles";
 import { loadIssue } from "@/lib/issue-data";
 import { PageThumb } from "@/components/PageThumb";
 import { PageActions, AddPageBar } from "@/components/FlatplanControls";
-import { ExportPanel } from "@/components/ExportPanel";
+import { readOnlyReason } from "@/lib/issue-state";
 import { TEMPLATES } from "@/templates";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +25,8 @@ export default async function FlatplanPage(props: PageProps<"/issues/[issueId]">
   const loaded = await loadIssue(org.id, issueId);
   if (!loaded) notFound();
   const { issue, pages, ctx } = loaded;
+  const readOnly = readOnlyReason(issue);
+  const manage = can(user.role, "issues.manage") && !readOnly;
 
   // Reader spreads: the cover alone, then pairs (2–3, 4–5, ...).
   const spreads: (typeof pages)[] = [];
@@ -51,7 +53,11 @@ export default async function FlatplanPage(props: PageProps<"/issues/[issueId]">
           </p>
         </div>
         <div className="flex flex-col items-end gap-2">
-          {can(user.role, "export") && <ExportPanel issueId={issue.id} canOverride={can(user.role, "export.override")} />}
+          {can(user.role, "export") && (
+            <Link href={`/issues/${issue.id}/export`} className="rounded bg-[#1d2b4f] px-3 py-1.5 text-sm font-semibold text-white">
+              Preflight & export
+            </Link>
+          )}
           {can(user.role, "ads.manage") && (
           <Link href={`/issues/${issue.id}/ads`} className="text-sm font-semibold text-[#1f5fa8] hover:underline">
             Ads & invoices →
@@ -60,7 +66,9 @@ export default async function FlatplanPage(props: PageProps<"/issues/[issueId]">
         </div>
       </div>
 
-      {can(user.role, "issues.manage") && (
+      {readOnly && <div className="mt-4 rounded border border-neutral-300 bg-neutral-100 px-4 py-2 text-sm text-neutral-800">{readOnly}</div>}
+
+      {manage && (
       <AddPageBar
         issueId={issue.id}
         templates={TEMPLATES.map((t) => ({ key: t.key, name: t.name }))}
@@ -81,7 +89,7 @@ export default async function FlatplanPage(props: PageProps<"/issues/[issueId]">
                   <span className={`rounded px-1.5 py-0.5 ${STATUS_STYLE[p.status]}`}>{p.status}</span>
                 </div>
                 <div className="text-xs text-neutral-700 truncate" title={p.title}>{p.title}</div>
-                {can(user.role, "issues.manage") && <PageActions pageId={p.id} isFirst={p.pageNumber === 1} isLast={p.pageNumber === pages.length} />}
+                {manage && <PageActions pageId={p.id} isFirst={p.pageNumber === 1} isLast={p.pageNumber === pages.length} />}
               </div>
             ))}
           </div>

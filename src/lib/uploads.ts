@@ -6,3 +6,9 @@ import path from "node:path";
  * public/uploads. Files are served at /uploads/<org>/<file> either way.
  */
 export const uploadDir = () => process.env.UPLOAD_DIR || path.join(process.cwd(), "public", "uploads");
+
+/**
+ * Private files that are never served publicly (kept print PDFs, exports).
+ * Production: DATA_DIR=/data/private on the volume; development: ./.data.
+ */
+export const privateDir = () => process.env.DATA_DIR || path.join(process.cwd(), ".data");

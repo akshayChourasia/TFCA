@@ -8,6 +8,7 @@ import { db, schema } from "@/db";
 import { requirePermission } from "@/lib/auth";
 import { can, type Permission } from "@/lib/roles";
 import { TEMPLATES, templateByKey } from "@/templates";
+import { assertEditable } from "@/lib/issue-state";
 
 const { issues, pages } = schema;
 
@@ -17,6 +18,9 @@ async function ownedPage(pageId: string, permission: Permission) {
   const org = user.org;
   const page = await db.query.pages.findFirst({ where: and(eq(pages.id, pageId), eq(pages.orgId, org.id)) });
   if (!page) throw new Error("Page not found");
+  const issue = await db.query.issues.findFirst({ where: eq(issues.id, page.issueId) });
+  if (!issue) throw new Error("Issue not found");
+  assertEditable(issue);
   return { org, page, user };
 }
 
@@ -60,6 +64,7 @@ export async function addPage(issueId: string, templateKey: string, afterPositio
   if (!TEMPLATES.some((t) => t.key === templateKey)) throw new Error("Unknown template");
   const issue = await db.query.issues.findFirst({ where: and(eq(issues.id, issueId), eq(issues.orgId, org.id)) });
   if (!issue) throw new Error("Issue not found");
+  assertEditable(issue);
 
   let position: number;
   if (afterPosition === null) {
