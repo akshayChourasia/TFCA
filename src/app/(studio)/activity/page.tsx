@@ -70,7 +70,9 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
           ? `/issues/${r.entityId}`
           : r.entityType === "member"
             ? "/members"
-            : null;
+            : r.entityType === "org"
+              ? "/settings/brand"
+              : null;
 
   return (
     <div className="max-w-5xl space-y-5 p-8">
@@ -131,7 +133,7 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-3 text-xs">
-                    {r.entityId && !entity && r.entityType !== "issue" && (
+                    {r.entityId && !entity && r.entityType !== "issue" && r.entityType !== "org" && (
                       <Link href={href({ entity: r.entityId, type: "", issue: "", person: "" })} className="text-neutral-600 underline">History</Link>
                     )}
                     {restorable(r) && <RestoreButton id={r.id} label={ACTIVITY_KINDS[r.kind].restore!} />}

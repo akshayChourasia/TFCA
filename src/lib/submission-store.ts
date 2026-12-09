@@ -6,6 +6,7 @@ import { eq, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { imageSize } from "@/lib/image-size";
 import { uploadDir } from "@/lib/uploads";
+import { todayIST } from "@/lib/deadlines";
 import { CATEGORIES, LANGUAGES, type Category } from "@/lib/submissions";
 
 const IMAGE_TYPES = new Map([
@@ -99,4 +100,16 @@ export async function currentIssueId(orgId: string) {
     orderBy: (t, { desc }) => [desc(t.year), desc(t.createdAt)],
   });
   return rows.find((r) => !r.archivedAt && !r.deletedAt && !r.lockedAt)?.id ?? null;
+}
+
+/** When the public entry form closes for the current issue, from its "Entries close" deadline. */
+export async function entriesWindow(orgId: string) {
+  const issueId = await currentIssueId(orgId);
+  if (!issueId) return { closesOn: null, closed: false };
+  const d = await db.query.deadlines.findFirst({
+    where: (t, { and, eq }) => and(eq(t.issueId, issueId), eq(t.kind, "submissions")),
+    orderBy: (t, { asc }) => [asc(t.dueOn)],
+  });
+  if (!d) return { closesOn: null, closed: false };
+  return { closesOn: d.dueOn, closed: todayIST() > d.dueOn };
 }

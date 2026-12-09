@@ -24,7 +24,7 @@ function spreadsOf(n: number) {
   return out;
 }
 
-export function Reader({ title, orgName, pages, contents }: { title: string; orgName: string; pages: ReaderPage[]; contents: { title: string; page: number }[] }) {
+export function Reader({ title, orgName, logoUrl, pages, contents }: { title: string; orgName: string; logoUrl?: string; pages: ReaderPage[]; contents: { title: string; page: number }[] }) {
   const stage = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [current, setCurrent] = useState(1);
@@ -75,7 +75,11 @@ export function Reader({ title, orgName, pages, contents }: { title: string; org
   return (
     <div className="flex h-dvh flex-col bg-neutral-800 text-white">
       <header className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-        <div className="min-w-0">
+        {logoUrl && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 rounded bg-white object-contain p-0.5" />
+        )}
+        <div className="mr-auto min-w-0">
           <div className="truncate font-semibold">{title}</div>
           <div className="truncate text-xs text-white/60">{orgName}</div>
         </div>

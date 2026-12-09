@@ -84,9 +84,9 @@ export async function setConsent(id: string, on: boolean) {
 export async function deleteMember(id: string) {
   const { user, m } = await ownedMember(id);
   await db.delete(members).where(eq(members.id, m.id));
-  const { id: _id, orgId: _org, ...rest } = m;
-  void _id;
-  void _org;
+  // The private self-update link is not kept: a restored member gets a new one if needed.
+  const { id: _id, orgId: _org, updateToken: _t, updateTokenExpiresAt: _te, ...rest } = m;
+  void [_id, _org, _t, _te];
   await logActivity(user, { kind: "member.delete", summary: `${m.name}${m.unit ? ` (${m.unit})` : ""} removed from members`, entityType: "member", entityId: m.id, snapshot: { ...rest, id: m.id } });
   refresh();
 }

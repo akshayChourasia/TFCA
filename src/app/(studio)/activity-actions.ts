@@ -17,6 +17,7 @@ const PERMS: Record<string, Permission> = {
   "page.delete": "issues.manage",
   "content.edit": "pages.edit",
   "member.delete": "members.manage",
+  "brand.edit": "team.manage",
 };
 
 const asDate = (v: unknown) => (typeof v === "string" ? new Date(v) : null);
@@ -104,6 +105,21 @@ export async function restoreActivity(id: string) {
       snapshot: { title: item.title, body: item.body },
     });
     revalidatePath("/editorial");
+  } else if (entry.kind === "brand.edit") {
+    const org = await db.query.organizations.findFirst({ where: eq(schema.organizations.id, user.org.id) });
+    if (!org) throw new Error("Not found");
+    await db
+      .update(schema.organizations)
+      .set({ brand: snap.brand as typeof org.brand, name: String(snap.name), shortName: String(snap.shortName) })
+      .where(eq(schema.organizations.id, org.id));
+    await logActivity(user, {
+      kind: "brand.edit",
+      summary: "Brand kit restored to an earlier look",
+      entityType: "org",
+      entityId: org.id,
+      snapshot: { brand: org.brand, name: org.name, shortName: org.shortName },
+    });
+    revalidatePath("/", "layout");
   } else if (entry.kind === "member.delete") {
     if (await db.query.members.findFirst({ where: eq(members.id, entry.entityId) })) throw new Error("This member is already back.");
     const m = snap as Record<string, unknown>;

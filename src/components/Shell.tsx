@@ -4,7 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-export type ShellIssue = { id: string; title: string; year: number; pageCount: number; status: string; readOnly: string | null };
+export type ShellIssue = {
+  id: string;
+  title: string;
+  year: number;
+  pageCount: number;
+  status: string;
+  readOnly: string | null;
+  /** The next open deadline, for the status strip. */
+  next?: { title: string; label: string; tone: "overdue" | "soon" | "later" | "done" } | null;
+};
 export type NavItem = { href: string | null; label: string; group: string };
 
 const ISSUE_PATH = /^\/issues\/([0-9a-f-]{36})/;
@@ -150,6 +159,11 @@ export function StatusStrip({ issues }: { issues: ShellIssue[] }) {
       </span>
       <span>Bleed: 3 mm</span>
       <span>Print PDF: CMYK, PDF/X-3</span>
+      {issue.next && (
+        <Link href={`/issues/${issue.id}/schedule`} className={`hover:underline ${issue.next.tone === "overdue" ? "font-semibold text-rose-700" : issue.next.tone === "soon" ? "text-amber-800" : ""}`}>
+          Next: {issue.next.title} · {issue.next.label}
+        </Link>
+      )}
       <span className="ml-auto">
         {issue.title} {issue.year}
       </span>

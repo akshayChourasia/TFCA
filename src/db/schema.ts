@@ -504,3 +504,24 @@ export const printOrders = pgTable(
   },
   (t) => [index("print_orders_issue").on(t.issueId)],
 );
+
+/** Dates the team works to for one issue: when entries close, when the printer gets the files, and so on. */
+export const deadlines = pgTable(
+  "deadlines",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    issueId: uuid("issue_id").notNull().references(() => issues.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    /** A known step ("submissions" closes the public form) or "custom". */
+    kind: text("kind").notNull().default("custom"),
+    dueOn: date("due_on").notNull(),
+    ownerId: uuid("owner_id").references(() => teamUsers.id, { onDelete: "set null" }),
+    notes: text("notes"),
+    doneAt: timestamp("done_at", { withTimezone: true }),
+    doneByName: text("done_by_name"),
+    remindedAt: timestamp("reminded_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("deadlines_issue").on(t.issueId)],
+);

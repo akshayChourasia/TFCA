@@ -58,6 +58,7 @@ export default async function ReadPage(props: PageProps<"/read/[token]">) {
     <Reader
       title={`${issue.title} ${issue.year}`}
       orgName={loaded.org.name}
+      logoUrl={loaded.org.brand.logoUrl}
       pages={pages}
       contents={loaded.ctx.contents.map((c) => ({ title: c.title, page: c.pageNumber }))}
     />

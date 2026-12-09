@@ -94,6 +94,8 @@ export async function cloneIssue(issueId: string, input: { year: number; title?:
   const rates = await db.query.rateCard.findMany({ where: eq(rateCard.issueId, issue.id) });
   // Last year's costs become this year's plan (what was actually spent, if known); nothing is marked paid.
   const budget = await db.query.budgetLines.findMany({ where: eq(schema.budgetLines.issueId, issue.id) });
+  // The same schedule, moved on by the years between the issues; nothing is marked done.
+  const dates = await db.query.deadlines.findMany({ where: eq(schema.deadlines.issueId, issue.id) });
 
   const newId = await db.transaction(async (tx) => {
     const [copy] = await tx
@@ -142,6 +144,12 @@ export async function cloneIssue(issueId: string, input: { year: number; title?:
           vendor: l.vendor,
           plannedInr: l.actualInr ?? l.plannedInr,
         })),
+      );
+    }
+    if (dates.length) {
+      const shift = (iso: string) => `${Number(iso.slice(0, 4)) + (v.year - issue.year)}${iso.slice(4)}`.replace(/-02-29$/, "-02-28");
+      await tx.insert(schema.deadlines).values(
+        dates.map((d) => ({ orgId: d.orgId, issueId: copy.id, title: d.title, kind: d.kind, dueOn: shift(d.dueOn), ownerId: d.ownerId, notes: d.notes })),
       );
     }
     return copy.id;

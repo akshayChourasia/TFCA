@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db, schema } from "@/db";
+import { entriesWindow } from "@/lib/submission-store";
 import { SubmitForm } from "./SubmitForm";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,8 @@ export default async function SubmitPage(props: PageProps<"/submit/[org]">) {
     where: eq(schema.issues.orgId, org.id),
     orderBy: (t, { desc }) => [desc(t.year)],
   });
+  const entries = await entriesWindow(org.id);
+  const closesOn = entries.closesOn ? new Date(`${entries.closesOn}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" }) : null;
   return (
     <div className="min-h-screen bg-[var(--background)] px-4 py-8">
       <div className="mx-auto max-w-xl rounded-xl border bg-white p-6 shadow-sm sm:p-8">
@@ -25,7 +28,17 @@ export default async function SubmitPage(props: PageProps<"/submit/[org]">) {
           Send a story, memory, poem, article, your child&apos;s drawing, or photos for the township magazine. The editorial team reads
           every entry and will contact you on WhatsApp if it is selected.
         </p>
-        <SubmitForm slug={org.slug} />
+        {entries.closed ? (
+          <div className="mt-5 rounded-lg bg-amber-50 p-4 text-sm text-amber-900" role="status">
+            <div className="font-semibold">Entries have closed / प्रविष्टियाँ बंद हो गई हैं</div>
+            <p className="mt-1">The last date was {closesOn}. Thank you to everyone who sent something. Watch for the magazine!</p>
+          </div>
+        ) : (
+          <>
+            {closesOn && <p className="mt-2 text-sm font-medium text-[#8b1e2d]">Last date / अंतिम तिथि: {closesOn}</p>}
+            <SubmitForm slug={org.slug} />
+          </>
+        )}
       </div>
     </div>
   );

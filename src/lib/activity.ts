@@ -88,4 +88,8 @@ export const ACTIVITY_KINDS: Record<string, { label: string; restore?: string }>
   "content.approve": { label: "Entry approved" },
   "member.delete": { label: "Member removed", restore: "Bring the member back" },
   "photo.delete": { label: "Photo deleted" },
+  "deadline.plan": { label: "Schedule planned" },
+  "deadline.done": { label: "Deadline done" },
+  "brand.edit": { label: "Brand kit changed", restore: "Restore this look" },
+  "export.all": { label: "Full data export" },
 };
