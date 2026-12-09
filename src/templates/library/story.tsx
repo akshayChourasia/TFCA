@@ -49,19 +49,19 @@ export const story: TemplateDef = {
     return (
       <ContentArea even={ctx.pageNumber % 2 === 0}>
         <div className="tpl-story">
-          <header className="tpl-story-head">
-            <h1>{str(d, "title")}</h1>
-            {str(d, "personName") && <h2>{str(d, "personName")}</h2>}
-            {str(d, "personRole") && <div className="tpl-story-role">{str(d, "personRole")}</div>}
-            {str(d, "leadQuote") && <blockquote className="mag-pullquote">“{str(d, "leadQuote")}”</blockquote>}
-          </header>
           <div className="mag-columns">
+            <header className="tpl-story-head">
+              <h1>{str(d, "title") || str(d, "personName")}</h1>
+              {str(d, "title") && str(d, "personName") && <h2>{str(d, "personName")}</h2>}
+              {str(d, "personRole") && <div className="tpl-story-role">{str(d, "personRole")}</div>}
+            </header>
             {(str(d, "photo") || str(d, "photoCaption")) && (
               <figure className="tpl-story-photo">
-                <Img src={str(d, "photo")} label="Photo" style={{ width: "100%", height: "62mm" }} />
+                <Img src={str(d, "photo")} label="Photo" style={{ width: "100%", height: "70mm" }} />
                 {str(d, "photoCaption") && <figcaption>{str(d, "photoCaption")}</figcaption>}
               </figure>
             )}
+            {str(d, "leadQuote") && <blockquote className="mag-pullquote">“{str(d, "leadQuote")}”</blockquote>}
             <div className="mag-prose">
               <Prose text={str(d, "body")} />
             </div>

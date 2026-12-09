@@ -22,29 +22,38 @@ export const directory: TemplateDef = {
     return (
       <ContentArea even={ctx.pageNumber % 2 === 0}>
         <h1 className="tpl-collage-title">{str(d, "title")}</h1>
-        <table className="tpl-directory">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>नाम</th>
-              <th>यूनिट</th>
-              <th>फ़ोन</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={i}>
-                <td>{from + i}</td>
-                <td>
-                  {r.name}
-                  {r.nameHi && <span className="tpl-directory-hi"> · {r.nameHi}</span>}
-                </td>
-                <td>{r.unit}</td>
-                <td>{r.phone}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="tpl-directory-cols">
+          {[rows.slice(0, Math.ceil(rows.length / 2)), rows.slice(Math.ceil(rows.length / 2))].map((half, h) =>
+            half.length ? (
+              <table key={h} className="tpl-directory">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>नाम</th>
+                    <th>यूनिट</th>
+                    <th>फ़ोन</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {half.map((r, i) => {
+                    const n = from + i + (h ? Math.ceil(rows.length / 2) : 0);
+                    return (
+                      <tr key={n}>
+                        <td>{n}</td>
+                        <td>
+                          {r.name}
+                          {r.nameHi && <span className="tpl-directory-hi"> · {r.nameHi}</span>}
+                        </td>
+                        <td>{r.unit}</td>
+                        <td>{r.phone}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            ) : null,
+          )}
+        </div>
       </ContentArea>
     );
   },
