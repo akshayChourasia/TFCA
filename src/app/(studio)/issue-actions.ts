@@ -87,6 +87,8 @@ export async function cloneIssue(issueId: string, input: { year: number; title?:
     .parse(input);
   const sourcePages = await db.query.pages.findMany({ where: eq(pages.issueId, issue.id), orderBy: asc(pages.position) });
   const rates = await db.query.rateCard.findMany({ where: eq(rateCard.issueId, issue.id) });
+  // Last year's costs become this year's plan (what was actually spent, if known); nothing is marked paid.
+  const budget = await db.query.budgetLines.findMany({ where: eq(schema.budgetLines.issueId, issue.id) });
 
   const newId = await db.transaction(async (tx) => {
     const [copy] = await tx
@@ -123,6 +125,19 @@ export async function cloneIssue(issueId: string, input: { year: number; title?:
     }
     if (rates.length) {
       await tx.insert(rateCard).values(rates.map((r) => ({ orgId: user.org.id, issueId: copy.id, slot: r.slot, priceInr: r.priceInr })));
+    }
+    if (budget.length) {
+      await tx.insert(schema.budgetLines).values(
+        budget.map((l) => ({
+          orgId: user.org.id,
+          issueId: copy.id,
+          kind: l.kind,
+          category: l.category,
+          description: l.description,
+          vendor: l.vendor,
+          plannedInr: l.actualInr ?? l.plannedInr,
+        })),
+      );
     }
     return copy.id;
   });

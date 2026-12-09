@@ -401,3 +401,52 @@ export const invoices = pgTable(
   },
   (t) => [uniqueIndex("invoices_org_number").on(t.orgId, t.number)],
 );
+
+/** One planned or actual cost (or income) line in an issue's budget. */
+export const budgetLines = pgTable(
+  "budget_lines",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    issueId: uuid("issue_id").notNull().references(() => issues.id, { onDelete: "cascade" }),
+    kind: text("kind").$type<"expense" | "income">().notNull(),
+    category: text("category").notNull(),
+    description: text("description").notNull().default(""),
+    vendor: text("vendor"),
+    plannedInr: integer("planned_inr").notNull().default(0),
+    actualInr: integer("actual_inr"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    paymentMethod: text("payment_method"),
+    paymentRef: text("payment_ref"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("budget_lines_issue").on(t.issueId)],
+);
+
+export type PrintSpecs = { coverPaper?: string; innerPaper?: string; finish?: string; binding?: string; colour?: string; size?: string };
+
+/** A job with a printing press: quote, specs, the steps to delivery, and the final bill. */
+export const printOrders = pgTable(
+  "print_orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    issueId: uuid("issue_id").notNull().references(() => issues.id, { onDelete: "cascade" }),
+    printer: text("printer").notNull(),
+    contactName: text("contact_name"),
+    phone: text("phone"),
+    copies: integer("copies").notNull().default(0),
+    specs: jsonb("specs").$type<PrintSpecs>().notNull().default({}),
+    quoteInr: integer("quote_inr"),
+    finalInr: integer("final_inr"),
+    status: text("status").notNull().default("quote_requested"),
+    /** When each step happened, keyed by status. */
+    steps: jsonb("steps").$type<Record<string, string>>().notNull().default({}),
+    dueOn: date("due_on"),
+    deliveredCopies: integer("delivered_copies"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    notes: text("notes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("print_orders_issue").on(t.issueId)],
+);

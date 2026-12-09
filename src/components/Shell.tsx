@@ -15,9 +15,16 @@ function useCurrentIssue(issues: ShellIssue[]) {
   return { pathname, issue: issues.find((i) => i.id === id) ?? issues[0] ?? null, inIssue: !!id };
 }
 
+/** Any issue counts as the same place, so "Budget & printing" stays lit on every issue's budget. */
+const shape = (p: string) => p.replace(/\/issues\/[0-9a-f-]{36}/i, "/issues/:id");
+
 export function Sidebar({ items, orgName }: { items: NavItem[]; orgName: string }) {
-  const pathname = usePathname();
+  const pathname = shape(usePathname());
   const groups = [...new Set(items.map((i) => i.group))];
+  // The most specific link that matches is the active one.
+  const active = items
+    .filter((i) => i.href && pathname.startsWith(shape(i.href)))
+    .sort((a, b) => shape(b.href!).length - shape(a.href!).length)[0]?.href;
   return (
     <nav className="flex flex-col gap-4 p-3 text-sm">
       <div className="px-3 pt-2">
@@ -34,7 +41,8 @@ export function Sidebar({ items, orgName }: { items: NavItem[]; orgName: string 
                 <Link
                   key={i.label}
                   href={i.href}
-                  className={`block rounded px-3 py-1.5 ${pathname.startsWith(i.href) ? "bg-white/15 font-semibold" : "hover:bg-white/10"}`}
+                  className={`block rounded px-3 py-1.5 ${i.href === active ? "bg-white/15 font-semibold" : "hover:bg-white/10"}`}
+                  aria-current={i.href === active ? "page" : undefined}
                 >
                   {i.label}
                 </Link>
