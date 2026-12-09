@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 export default async function ExportPage(props: PageProps<"/issues/[issueId]/export">) {
   const { issueId } = await props.params;
   const user = await requireUser();
-  if (!can(user.role, "export")) return <div className="p-8 text-neutral-600">Your role can&apos;t export PDFs.</div>;
+  if (!can(user.role, "export")) return <div className="p-4 md:p-8 text-neutral-600">Your role can&apos;t export PDFs.</div>;
   const loaded = await loadIssue(user.org.id, issueId);
   if (!loaded) notFound();
   const { issue } = loaded;
@@ -39,11 +39,11 @@ export default async function ExportPage(props: PageProps<"/issues/[issueId]/exp
   const title = `${issue.title} ${issue.year}`;
 
   return (
-    <div className="space-y-6 p-8">
-      <div className="rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+    <div className="space-y-6 p-4 md:p-8">
+      <div className="rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-5 md:p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <Link href={`/issues/${issue.id}`} className="text-sm text-neutral-500 hover:underline">← Flatplan</Link>
         <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="print" className="text-[14px]" />Preflight & press export</div>
-<h1 className="mt-1 font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Preflight & export · {title}</h1>
+<h1 className="mt-1 font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Preflight & export · {title}</h1>
         <p className="mt-1 text-sm text-neutral-600">
           Check everything, then send the print PDF and job sheet to the press, and put the issue online for WhatsApp and the QR code.
         </p>

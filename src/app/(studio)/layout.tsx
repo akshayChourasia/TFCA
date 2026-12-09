@@ -7,7 +7,7 @@ import { ROLE_LABELS, can } from "@/lib/roles";
 import { readOnlyReason } from "@/lib/issue-state";
 import { dueLabel, todayIST } from "@/lib/deadlines";
 import { logout } from "@/app/auth-actions";
-import { Sidebar, StatusStrip, TopBar, type NavItem, type ShellIssue } from "@/components/Shell";
+import { MobileNav, Sidebar, StatusStrip, TopBar, type NavItem, type ShellIssue } from "@/components/Shell";
 
 export default async function StudioLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
@@ -77,21 +77,24 @@ export default async function StudioLayout({ children }: LayoutProps<"/">) {
   ];
 
   const menuItem = "flex w-full items-center gap-2 rounded px-2 py-1.5 text-left hover:bg-surface-low";
+  const brandCard = (
+    <Link href={can(user.role, "team.manage") ? "/settings/brand" : "/issues"} className="mx-2 flex items-center gap-2 rounded-lg bg-surface-mid p-2 hover:bg-surface-high">
+      <span className="flex size-8 items-center justify-center rounded bg-surface-highest font-serif text-sm font-bold text-primary">अ</span>
+      <span className="leading-tight">
+        <span className="block text-sm font-bold text-primary">{user.org.name}</span>
+        <span className="block text-[11px] font-bold text-ink-muted">Noto Serif Devanagari · Mukta</span>
+      </span>
+    </Link>
+  );
   return (
     <div className="min-h-screen flex bg-surface">
-      <aside className="print:hidden w-72 shrink-0 bg-surface-low shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)] flex flex-col gap-4 sticky top-0 h-screen overflow-y-auto py-4">
+      <aside className="print:hidden hidden lg:flex w-72 shrink-0 bg-surface-low shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)] flex-col gap-4 sticky top-0 h-screen overflow-y-auto py-4">
         <div className="flex items-center justify-between px-4">
           <span className="text-xs font-bold uppercase tracking-[0.6px] text-ink-muted">Editorial desk</span>
           <span className="rounded-sm bg-surface-high px-1.5 py-0.5 text-[11px] font-bold text-ink-muted">{ROLE_LABELS[user.role]}</span>
         </div>
         <Sidebar items={nav} />
-        <Link href={can(user.role, "team.manage") ? "/settings/brand" : "/issues"} className="mx-2 mt-auto flex items-center gap-2 rounded-lg bg-surface-mid p-2 hover:bg-surface-high">
-          <span className="flex size-8 items-center justify-center rounded bg-surface-highest font-serif text-sm font-bold text-primary">अ</span>
-          <span className="leading-tight">
-            <span className="block text-sm font-bold text-primary">{user.org.name}</span>
-            <span className="block text-[11px] font-bold text-ink-muted">Noto Serif Devanagari · Mukta</span>
-          </span>
-        </Link>
+        <div className="mt-auto">{brandCard}</div>
       </aside>
       <div className="flex-1 min-w-0 flex flex-col">
         <div className="contents print:hidden">
@@ -100,6 +103,7 @@ export default async function StudioLayout({ children }: LayoutProps<"/">) {
             canExport={can(user.role, "export")}
             orgName={user.org.name}
             user={{ name: user.name, role: ROLE_LABELS[user.role] }}
+            mobileNav={<MobileNav items={nav} role={ROLE_LABELS[user.role]} footer={brandCard} />}
             menu={
               <>
                 <Link href="/account" className={menuItem}>Change password</Link>

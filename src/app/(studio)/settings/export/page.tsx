@@ -10,16 +10,16 @@ const when = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: 
 
 export default async function ExportAllPage() {
   const user = await requireUser();
-  if (!can(user.role, "team.manage")) return <div className="p-8 text-neutral-600">Only admins can download the full data export.</div>;
+  if (!can(user.role, "team.manage")) return <div className="p-4 md:p-8 text-neutral-600">Only admins can download the full data export.</div>;
   const last = await db.query.activity.findFirst({
     where: and(eq(schema.activity.orgId, user.org.id), eq(schema.activity.kind, "export.all")),
     orderBy: desc(schema.activity.createdAt),
   });
   return (
-    <div className="max-w-3xl space-y-5 p-8">
-      <div className="rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+    <div className="max-w-3xl space-y-5 p-4 md:p-8">
+      <div className="rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-5 md:p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="download" className="text-[14px]" />Data export</div>
-<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Full data export</h1>
+<h1 className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Full data export</h1>
         <p className="mt-1 text-sm text-neutral-600">
           Everything {user.org.name} has in the studio, in one ZIP file you keep. Useful as a yearly backup, when handing over to a new team, or to move to another tool.
         </p>

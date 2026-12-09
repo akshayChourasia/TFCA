@@ -24,7 +24,7 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" 
 
 export default async function AdvertisersPage({ searchParams }: PageProps<"/advertisers">) {
   const user = await requireUser();
-  if (!can(user.role, "ads.manage")) return <div className="p-8 text-neutral-600">Only admins and ad managers can see advertisers and invoices.</div>;
+  if (!can(user.role, "ads.manage")) return <div className="p-4 md:p-8 text-neutral-600">Only admins and ad managers can see advertisers and invoices.</div>;
   const sp = await searchParams;
   const view = VIEWS.some((v) => v.key === sp.view) ? (sp.view as (typeof VIEWS)[number]["key"]) : "pipeline";
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase() : "";
@@ -50,10 +50,10 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
     </nav>
   );
   const header = (
-    <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+    <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-5 md:p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
       <div>
         <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="campaign" className="text-[14px]" />Advertisers & CRM pipeline</div>
-<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Advertisers & CRM</h1>
+<h1 className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Advertisers & CRM</h1>
         <p className="mt-1 text-sm text-neutral-600">Bookings from first call to paid, proofs approved on WhatsApp, and last year&apos;s advertisers to renew.</p>
       </div>
       {issues.length > 1 && (
@@ -75,7 +75,7 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
 
   if (view === "register" || !issue) {
     return (
-      <div className="space-y-6 p-8">
+      <div className="space-y-6 p-4 md:p-8">
         {header}
         {tabs}
         {!issue && view !== "register" && <p className="text-sm text-neutral-600">Create an issue to start booking ads.</p>}
@@ -162,7 +162,7 @@ export default async function AdvertisersPage({ searchParams }: PageProps<"/adve
   const readOnly = !!readOnlyReason(issue);
 
   return (
-    <div className="space-y-6 p-8">
+    <div className="space-y-6 p-4 md:p-8">
       {header}
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">

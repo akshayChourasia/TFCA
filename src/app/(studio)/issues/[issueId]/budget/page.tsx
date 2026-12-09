@@ -18,7 +18,7 @@ const ymd = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-CA", { timeZone
 export default async function BudgetPage(props: PageProps<"/issues/[issueId]/budget">) {
   const { issueId } = await props.params;
   const user = await requireUser();
-  if (!can(user.role, "budget.manage")) return <div className="p-8 text-neutral-600">Only admins, chief editors and ad managers can see the budget.</div>;
+  if (!can(user.role, "budget.manage")) return <div className="p-4 md:p-8 text-neutral-600">Only admins, chief editors and ad managers can see the budget.</div>;
   const issue = await db.query.issues.findFirst({ where: and(eq(schema.issues.id, issueId), eq(schema.issues.orgId, user.org.id)) });
   if (!issue || issue.deletedAt) notFound();
 
@@ -64,12 +64,12 @@ export default async function BudgetPage(props: PageProps<"/issues/[issueId]/bud
   );
 
   return (
-    <div className="space-y-6 p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+    <div className="space-y-6 p-4 md:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-5 md:p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
           <Link href={`/issues/${issue.id}`} className="text-sm text-neutral-500 hover:underline">← Flatplan</Link>
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="payments" className="text-[14px]" />Budget & printing</div>
-<h1 className="mt-1 font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Budget & printing</h1>
+<h1 className="mt-1 font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Budget & printing</h1>
           <p className="mt-1 text-sm text-neutral-600">{issue.title} {issue.year}: what the issue costs, what comes in, and the print order to delivery.</p>
         </div>
         <a href={`/api/issues/${issue.id}/budget`} className="rounded bg-surface-high font-semibold text-ink hover:bg-surface-highest px-3 py-1.5 text-sm">Export budget (CSV)</a>

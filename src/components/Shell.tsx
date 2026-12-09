@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export type ShellIssue = {
   id: string;
@@ -36,7 +37,7 @@ export function Icon({ name, className = "", fill }: { name: string; className?:
   );
 }
 
-export function Sidebar({ items }: { items: NavItem[] }) {
+export function Sidebar({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   const pathname = shape(usePathname());
   // The most specific link that matches is the active one.
   const active = items
@@ -49,6 +50,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
       <Link
         key={i.label}
         href={i.href}
+        onClick={onNavigate}
         className={`flex items-center gap-2 rounded px-2 ${size} ${
           on ? "bg-primary-container font-bold text-white shadow-sm" : "font-semibold text-ink-muted hover:bg-surface-high hover:text-ink"
         }`}
@@ -78,6 +80,60 @@ export function Sidebar({ items }: { items: NavItem[] }) {
   );
 }
 
+/** Phone and tablet menu: a button in the top bar that slides the studio navigation in from the left. */
+export function MobileNav({ items, role, footer }: { items: NavItem[]; role: string; footer: React.ReactNode }) {
+  // Remember where the menu was opened, so moving to another page closes it.
+  const pathname = usePathname();
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const setOpen = (v: boolean) => setOpenAt(v ? pathname : null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenAt(null);
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Open menu"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        className="-ml-1 flex size-10 shrink-0 items-center justify-center rounded-lg text-primary hover:bg-surface-high lg:hidden"
+      >
+        <Icon name="menu" className="text-[24px]" />
+      </button>
+      {/* Rendered on <body>: the top bar's backdrop blur would otherwise trap the fixed drawer inside the bar. */}
+      {open &&
+        createPortal(
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-ink/40" onClick={() => setOpen(false)} />
+          <div className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col gap-4 overflow-y-auto bg-surface-low py-4 shadow-xl">
+            <div className="flex items-center justify-between px-4">
+              <span className="text-xs font-bold uppercase tracking-[0.6px] text-ink-muted">Editorial desk</span>
+              <span className="flex items-center gap-2">
+                <span className="rounded-sm bg-surface-high px-1.5 py-0.5 text-[11px] font-bold text-ink-muted">{role}</span>
+                <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="flex size-9 items-center justify-center rounded-lg hover:bg-surface-high">
+                  <Icon name="close" className="text-[22px]" />
+                </button>
+              </span>
+            </div>
+            <Sidebar items={items} onNavigate={() => setOpen(false)} />
+            <div className="mt-auto">{footer}</div>
+          </div>
+        </div>
+          ,
+          document.body,
+        )}
+    </>
+  );
+}
+
 /** Search everything; press / to jump here from anywhere. */
 function SearchBox() {
   const router = useRouter();
@@ -97,6 +153,7 @@ function SearchBox() {
   return (
     <form
       role="search"
+      className="hidden md:block"
       onSubmit={(e) => {
         e.preventDefault();
         const q = ref.current?.value.trim();
@@ -122,14 +179,17 @@ export function TopBar(props: {
   orgName: string;
   user: { name: string; role: string };
   menu: React.ReactNode;
+  /** The phone menu button; rendered first in the bar. */
+  mobileNav?: React.ReactNode;
 }) {
   const { issues, canExport } = props;
   const router = useRouter();
   const { issue } = useCurrentIssue(issues);
-  const btn = "flex whitespace-nowrap items-center gap-1.5 rounded bg-surface-high px-2.5 py-1.5 text-sm font-semibold text-ink hover:bg-surface-highest";
+  const btn = "flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded bg-surface-high px-2.5 py-1.5 text-sm font-semibold text-ink hover:bg-surface-highest";
   const initials = props.user.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center gap-4 bg-[rgba(248,249,255,0.9)] pl-6 pr-5 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)] backdrop-blur-[24px]">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 bg-[rgba(248,249,255,0.9)] pl-3 pr-3 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)] backdrop-blur-[24px] sm:gap-4 md:h-16 md:pl-6 md:pr-5">
+      {props.mobileNav}
       <div className="hidden min-w-0 shrink-0 leading-tight 2xl:block">
         <div className="text-sm font-bold tracking-[-0.35px] text-primary">{props.orgName}</div>
         <div className="text-[11px] font-medium text-ink-muted">Magazine Studio</div>
@@ -140,7 +200,7 @@ export function TopBar(props: {
             aria-label="Issue"
             value={issue.id}
             onChange={(e) => router.push(`/issues/${e.target.value}`)}
-            className="min-w-0 max-w-64 cursor-pointer truncate bg-transparent text-sm font-semibold text-primary outline-none"
+            className="min-w-0 max-w-28 cursor-pointer truncate bg-transparent text-sm font-semibold text-primary outline-none sm:max-w-64"
           >
             {issues.map((i) => (
               <option key={i.id} value={i.id}>
@@ -148,22 +208,25 @@ export function TopBar(props: {
               </option>
             ))}
           </select>
-          <span className={`${badge} ${issue.pageCount % 4 === 0 ? "bg-secondary-container text-[#00476e]" : "bg-tertiary-fixed text-[#2f1500]"}`}>
+          <span className={`${badge} hidden sm:inline ${issue.pageCount % 4 === 0 ? "bg-secondary-container text-[#00476e]" : "bg-tertiary-fixed text-[#2f1500]"}`}>
             {issue.pageCount} pgs{issue.pageCount % 4 === 0 ? "" : ` · add ${4 - (issue.pageCount % 4)}`}
           </span>
           {issue.pageCount % 4 === 0 && <span className={`${badge} hidden bg-surface-highest text-secondary xl:inline`}>✓ 4n valid</span>}
-          {issue.readOnly && <span className={`${badge} bg-ink text-white`}>{issue.readOnly}</span>}
+          {issue.readOnly && <span className={`${badge} hidden bg-ink text-white sm:inline`}>{issue.readOnly}</span>}
         </div>
       ) : (
-        <span className="text-sm text-ink-muted">No active issue yet</span>
+        <span className="truncate text-sm text-ink-muted">No active issue yet</span>
       )}
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
         <SearchBox />
+        <Link href="/search" aria-label="Search" className="flex size-9 items-center justify-center rounded text-ink hover:bg-surface-high md:hidden">
+          <Icon name="search" className="text-[20px]" />
+        </Link>
         {issue && (
           <>
-            <Link className={btn} href={`/issues/${issue.id}/preview`}>
+            <Link className={btn} href={`/issues/${issue.id}/preview`} aria-label="Preview">
               <Icon name="visibility" className="text-[16px]" />
-              Preview
+              <span className="hidden sm:inline">Preview</span>
             </Link>
             {canExport && (
               <Link className={`${btn} hidden md:flex`} href={`/issues/${issue.id}/export`}>
@@ -172,14 +235,14 @@ export function TopBar(props: {
               </Link>
             )}
             {canExport && (
-              <Link className="flex whitespace-nowrap items-center gap-1.5 rounded bg-primary-container px-2.5 py-1.5 text-sm font-semibold text-white hover:bg-primary" href={`/issues/${issue.id}/export`}>
+              <Link aria-label="Export PDF" className="flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded bg-primary-container px-2.5 py-1.5 text-sm font-semibold text-white hover:bg-primary" href={`/issues/${issue.id}/export`}>
                 <Icon name="picture_as_pdf" className="text-[16px]" />
-                Export PDF
+                <span className="hidden sm:inline">Export PDF</span>
               </Link>
             )}
           </>
         )}
-        <details className="group relative ml-2">
+        <details className="group relative sm:ml-2">
           <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
             <span className="hidden text-right leading-tight xl:block">
               <span className="block text-sm font-bold text-ink">{props.user.name}</span>
@@ -215,13 +278,15 @@ export function StatusStrip({ issues }: { issues: ShellIssue[] }) {
         <span className={`inline-block size-2 rounded-full ${ok ? "bg-secondary" : "bg-tertiary"}`} />
         Saddle stitch: <b className="text-ink-muted">{issue.pageCount} pages {ok ? "(multiple of 4)" : `(needs ${4 - (issue.pageCount % 4)} more)`}</b>
       </span>
-      {dot}
-      <span>
-        Bleed: <b className="text-ink-muted">3 mm</b>
-      </span>
-      {dot}
-      <span>
-        Print PDF: <b className="text-ink-muted">CMYK, PDF/X-3</b>
+      <span className="hidden md:contents">
+        {dot}
+        <span>
+          Bleed: <b className="text-ink-muted">3 mm</b>
+        </span>
+        {dot}
+        <span>
+          Print PDF: <b className="text-ink-muted">CMYK, PDF/X-3</b>
+        </span>
       </span>
       {issue.next && (
         <>
@@ -231,7 +296,7 @@ export function StatusStrip({ issues }: { issues: ShellIssue[] }) {
           </Link>
         </>
       )}
-      <span className="ml-auto flex items-center gap-1.5 text-ink-muted">
+      <span className="ml-auto hidden items-center gap-1.5 text-ink-muted sm:flex">
         <Icon name="menu_book" className="text-[14px] text-secondary" />
         {issue.title} {issue.year}
       </span>

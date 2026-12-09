@@ -46,9 +46,9 @@ export default async function IssuesPage(props: PageProps<"/issues">) {
   const perms = { manage: can(user.role, "issues.manage"), admin: can(user.role, "team.manage") };
 
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="p-4 md:p-8 max-w-5xl">
       <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="auto_stories" className="text-[14px]" />Issues & flatplan</div>
-<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Issues</h1>
+<h1 className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Issues</h1>
       <div className="mt-4 flex gap-1 text-sm">
         {(Object.keys(VIEWS) as View[]).map((v) => (
           <Link

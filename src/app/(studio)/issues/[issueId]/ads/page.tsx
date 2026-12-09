@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function AdsPage(props: PageProps<"/issues/[issueId]/ads">) {
   const { issueId } = await props.params;
   const user = await requireUser();
-  if (!can(user.role, "ads.manage")) return <div className="p-8 text-neutral-600">Only admins and ad managers can see advertisers and invoices.</div>;
+  if (!can(user.role, "ads.manage")) return <div className="p-4 md:p-8 text-neutral-600">Only admins and ad managers can see advertisers and invoices.</div>;
   const org = user.org;
   const loaded = await loadIssue(org.id, issueId);
   if (!loaded) notFound();
@@ -51,9 +51,9 @@ export default async function AdsPage(props: PageProps<"/issues/[issueId]/ads">)
   const adPages = pages.filter((p) => p.templateKey === "ads").map((p) => ({ id: p.id, label: `Page ${p.pageNumber}` }));
 
   return (
-    <div className="p-8 max-w-6xl">
+    <div className="p-4 md:p-8 max-w-6xl">
       <Link href={`/issues/${issue.id}`} className="text-sm text-neutral-500 hover:underline">← Flatplan</Link>
-      <h1 className="mt-1 font-serif text-3xl font-bold tracking-[-0.5px] text-primary">
+      <h1 className="mt-1 font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">
         Ads & invoices · {issue.title} {issue.year}
       </h1>
 

@@ -21,7 +21,7 @@ const VIEWS = [
 
 export default async function TemplatesPage({ searchParams }: PageProps<"/templates">) {
   const user = await requireUser();
-  if (!can(user.role, "issues.manage")) return <div className="p-8 text-neutral-600">Only editors, designers and admins can manage templates.</div>;
+  if (!can(user.role, "issues.manage")) return <div className="p-4 md:p-8 text-neutral-600">Only editors, designers and admins can manage templates.</div>;
   const sp = await searchParams;
   const view = VIEWS.some((v) => v.key === sp.view) ? (sp.view as (typeof VIEWS)[number]["key"]) : "all";
   const section = typeof sp.section === "string" ? sp.section : "";
@@ -51,11 +51,11 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/templa
   };
 
   return (
-    <div className="p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+    <div className="p-4 md:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-5 md:p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="dashboard_customize" className="text-[14px]" />Page editor & template studio</div>
-<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Templates</h1>
+<h1 className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Templates</h1>
           <p className="mt-1 text-sm text-neutral-600">
             Page designs for your magazine. Build your own, save any page as a template, and apply one to many pages at once.
           </p>
@@ -136,7 +136,7 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/templa
         ))}
       </div>
       {customShown.length + builtinShown.length === 0 && (
-        <div className="mt-6 rounded-lg border border-dashed bg-white p-8 text-center text-sm text-neutral-500">
+        <div className="mt-6 rounded-lg border border-dashed bg-white p-4 md:p-8 text-center text-sm text-neutral-500">
           {view === "archived" ? "No archived templates." : "No templates here yet. Create one, or open any page and use Save as template."}
         </div>
       )}

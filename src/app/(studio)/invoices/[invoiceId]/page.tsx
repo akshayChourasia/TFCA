@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function InvoicePage(props: PageProps<"/invoices/[invoiceId]">) {
   const { invoiceId } = await props.params;
   const user = await requireUser();
-  if (!can(user.role, "ads.manage")) return <div className="p-8 text-neutral-600">Only admins and ad managers can see advertisers and invoices.</div>;
+  if (!can(user.role, "ads.manage")) return <div className="p-4 md:p-8 text-neutral-600">Only admins and ad managers can see advertisers and invoices.</div>;
   const org = user.org;
   const data = await loadInvoice(org.id, invoiceId);
   if (!data) notFound();
@@ -26,10 +26,10 @@ export default async function InvoicePage(props: PageProps<"/invoices/[invoiceId
   const waPhone = (advertiser.phone ?? "").replace(/\D/g, "").replace(/^(\d{10})$/, "91$1");
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       <Link href={`/issues/${issue.id}/ads`} className="text-sm text-neutral-500 hover:underline">← Ads & invoices</Link>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">
+        <h1 className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">
           {paid ? "Receipt" : "Invoice"} {invoice.number}
         </h1>
         <span className={`rounded px-2 py-0.5 text-sm ${paid ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"}`}>

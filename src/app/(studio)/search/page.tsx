@@ -117,7 +117,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const total = found.reduce((n, g) => n + g.hits.length, 0);
 
   return (
-    <div className="max-w-4xl space-y-5 p-8">
+    <div className="max-w-4xl space-y-5 p-4 md:p-8">
       <form action="/search" role="search" className="flex gap-2">
         <input name="q" defaultValue={q} autoFocus aria-label="Search" placeholder="Search pages, entries, members, advertisers, photos" className="flex-1 rounded border px-3 py-2" />
         <button className="rounded bg-[#1b365d] px-4 py-2 font-semibold text-white">Search</button>

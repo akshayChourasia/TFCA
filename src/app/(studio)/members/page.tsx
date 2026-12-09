@@ -20,7 +20,7 @@ const isLive = (m: { updateToken: string | null; updateTokenExpiresAt: Date | nu
 
 export default async function MembersPage({ searchParams }: PageProps<"/members">) {
   const user = await requireUser();
-  if (!can(user.role, "members.manage")) return <div className="p-8 text-neutral-600">Only admins, chief editors and editors can see the members list.</div>;
+  if (!can(user.role, "members.manage")) return <div className="p-4 md:p-8 text-neutral-600">Only admins, chief editors and editors can see the members list.</div>;
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase() : "";
   const sector = typeof sp.sector === "string" ? sp.sector : "";
@@ -83,11 +83,11 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
   const chip = (active: boolean) => `rounded-full border px-3 py-1 ${active ? "border-[#1b365d] bg-[#1b365d] text-white" : "bg-white"}`;
 
   return (
-    <div className="space-y-6 p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+    <div className="space-y-6 p-4 md:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-5 md:p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="groups" className="text-[14px]" />Members & township directory</div>
-<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Members & directory</h1>
+<h1 className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Members & directory</h1>
           <p className="mt-1 text-sm text-neutral-600">Residents, their print consent, and the telephone directory pages built from them. Emergency contacts are kept here and never printed.</p>
         </div>
         <div className="flex flex-wrap gap-2">

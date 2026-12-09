@@ -8,7 +8,7 @@ import { Icon } from "@/components/Shell";
 export default async function TeamPage() {
   const user = await requireUser();
   if (!can(user.role, "team.manage")) {
-    return <div className="p-8 text-neutral-600">Only admins can manage the team.</div>;
+    return <div className="p-4 md:p-8 text-neutral-600">Only admins can manage the team.</div>;
   }
   const members = await db.query.teamUsers.findMany({
     where: eq(schema.teamUsers.orgId, user.org.id),
@@ -16,9 +16,9 @@ export default async function TeamPage() {
   });
   const roles = ROLES.map((r) => ({ value: r, label: ROLE_LABELS[r] }));
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="p-4 md:p-8 max-w-5xl">
       <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="badge" className="text-[14px]" />Team & logins</div>
-<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Team & logins</h1>
+<h1 className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Team & logins</h1>
       <p className="mt-1 text-sm text-neutral-600">
         Add team members with their mobile number. They get a temporary password and set their own on first login.
       </p>
