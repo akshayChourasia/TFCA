@@ -1,12 +1,13 @@
 "use server";
 
-import { and, eq, like, sql } from "drizzle-orm";
+import { randomBytes } from "node:crypto";
+import { and, eq, inArray, isNull, like, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { assertEditable, readOnlyReason } from "@/lib/issue-state";
 import { requirePermission } from "@/lib/auth";
-import { PAYMENT_METHODS, SLOTS } from "@/lib/money";
+import { PAYMENT_METHODS, PREMIUM_SLOTS, SLOTS, SLOT_LABELS, type Slot } from "@/lib/money";
 
 const { advertisers, adBookings, rateCard, invoices, issues, pages } = schema;
 
@@ -80,21 +81,31 @@ export async function setRate(issueId: string, slot: string, priceInr: number) {
 
 // ---------- Bookings ----------
 
-export async function createBooking(issueId: string, advertiserId: string, slot: string) {
+/** Back cover and inside covers can be sold once per issue. */
+async function assertSlotFree(issueId: string, slot: Slot, exceptId?: string) {
+  if (!PREMIUM_SLOTS.includes(slot)) return;
+  const taken = await db.query.adBookings.findFirst({
+    where: and(eq(adBookings.issueId, issueId), eq(adBookings.slot, slot), inArray(adBookings.status, ["confirmed", "artwork_received", "artwork_approved", "paid"])),
+  });
+  if (taken && taken.id !== exceptId) throw new Error(`The ${SLOT_LABELS[slot].toLowerCase()} is already booked for this issue`);
+}
+
+export async function createBooking(issueId: string, advertiserId: string, slot: string, opts?: { asLead?: boolean; priceInr?: number }) {
   const { org } = await ownedIssue(issueId);
   const s = slotSchema.parse(slot) as (typeof SLOTS)[number];
   const adv = await db.query.advertisers.findFirst({
     where: and(eq(advertisers.id, advertiserId), eq(advertisers.orgId, org.id)),
   });
   if (!adv) throw new Error("Advertiser not found");
+  if (!opts?.asLead) await assertSlotFree(issueId, s);
   const rate = await db.query.rateCard.findFirst({ where: and(eq(rateCard.issueId, issueId), eq(rateCard.slot, s)) });
   await db.insert(adBookings).values({
     orgId: org.id,
     issueId,
     advertiserId,
     slot: s,
-    priceInr: rate?.priceInr ?? 0,
-    status: "confirmed",
+    priceInr: opts?.priceInr !== undefined ? z.number().int().min(0).parse(opts.priceInr) : (rate?.priceInr ?? 0),
+    status: opts?.asLead ? "lead" : "confirmed",
   });
   revalidateAds(issueId);
 }
@@ -105,11 +116,22 @@ export async function updateBooking(
 ) {
   const { booking } = await ownedBooking(bookingId);
   const set: Partial<typeof adBookings.$inferInsert> = {};
-  if (patch.status !== undefined) set.status = statusSchema.parse(patch.status);
+  if (patch.status !== undefined) {
+    set.status = statusSchema.parse(patch.status);
+    if (["confirmed", "artwork_received", "artwork_approved", "paid"].includes(set.status)) await assertSlotFree(booking.issueId, booking.slot, booking.id);
+  }
   if (patch.priceInr !== undefined) set.priceInr = z.number().int().min(0).parse(patch.priceInr);
   if (patch.artworkUrl !== undefined) {
     set.artworkUrl = patch.artworkUrl || null;
-    if (patch.artworkUrl && ["lead", "contacted", "confirmed"].includes(booking.status) && !patch.status) {
+    // Its size, for the print-resolution check (recorded when it was uploaded).
+    const media = patch.artworkUrl
+      ? await db.query.mediaAssets.findFirst({ where: and(eq(schema.mediaAssets.url, patch.artworkUrl), eq(schema.mediaAssets.orgId, booking.orgId)) })
+      : undefined;
+    set.artworkWidthPx = media?.widthPx ?? null;
+    set.artworkHeightPx = media?.heightPx ?? null;
+    // New artwork needs a new proof.
+    Object.assign(set, { proofSentAt: null, proofDecision: null, proofDecidedAt: null, proofByName: null, proofComment: null, proofToken: null, proofExpiresAt: null });
+    if (patch.artworkUrl && ["lead", "contacted", "confirmed", "artwork_approved"].includes(booking.status) && !patch.status) {
       set.status = "artwork_received";
     }
   }
@@ -241,4 +263,74 @@ export async function undoPayment(invoiceId: string) {
     await db.update(adBookings).set({ status }).where(eq(adBookings.id, booking.id));
     revalidateAds(booking.issueId);
   }
+}
+
+// ---------- Pipeline ----------
+
+const PROOF_DAYS = 30;
+
+/** Creates (or renews) the advertiser's proof link. Returns the token for /proof/<token>. */
+export async function sendProof(bookingId: string) {
+  const { booking } = await ownedBooking(bookingId);
+  if (!booking.artworkUrl) throw new Error("Upload the artwork before sending a proof");
+  const token = randomBytes(24).toString("base64url");
+  await db
+    .update(adBookings)
+    .set({
+      proofToken: token,
+      proofSentAt: new Date(),
+      proofExpiresAt: new Date(Date.now() + PROOF_DAYS * 86400_000),
+      proofDecision: null,
+      proofDecidedAt: null,
+      proofByName: null,
+      proofComment: null,
+      ...(booking.status === "confirmed" ? { status: "artwork_received" as const } : {}),
+    })
+    .where(eq(adBookings.id, booking.id));
+  revalidateAds(booking.issueId);
+  return token;
+}
+
+/** Turns off a proof link. */
+export async function revokeProof(bookingId: string) {
+  const { booking } = await ownedBooking(bookingId);
+  await db.update(adBookings).set({ proofToken: null, proofExpiresAt: null }).where(eq(adBookings.id, booking.id));
+  revalidateAds(booking.issueId);
+}
+
+export async function setFollowUp(bookingId: string, input: { on: string | null; notes: string }) {
+  const { booking } = await ownedBooking(bookingId);
+  const on = input.on ? z.string().regex(/^\d{4}-\d{2}-\d{2}$/).parse(input.on) : null;
+  await db
+    .update(adBookings)
+    .set({ followUpOn: on, notes: z.string().trim().max(500).parse(input.notes) || null })
+    .where(eq(adBookings.id, booking.id));
+  revalidateAds(booking.issueId);
+}
+
+export async function setAdTarget(issueId: string, amountInr: number | null) {
+  const { issue } = await ownedIssue(issueId);
+  const v = amountInr === null ? null : z.number().int().min(0).max(100_000_000).parse(amountInr);
+  await db.update(issues).set({ adTargetInr: v }).where(eq(issues.id, issue.id));
+  revalidateAds(issue.id);
+}
+
+/** Issues invoices for every confirmed booking in the issue that doesn't have one. Returns how many. */
+export async function issueAllInvoices(issueId: string) {
+  const { issue } = await ownedIssue(issueId);
+  const due = await db
+    .select({ id: adBookings.id })
+    .from(adBookings)
+    .leftJoin(invoices, eq(invoices.bookingId, adBookings.id))
+    .where(
+      and(
+        eq(adBookings.issueId, issue.id),
+        inArray(adBookings.status, ["confirmed", "artwork_received", "artwork_approved"]),
+        sql`${adBookings.priceInr} > 0`,
+        isNull(invoices.id),
+      ),
+    );
+  for (const b of due) await issueInvoice(b.id);
+  revalidateAds(issue.id);
+  return due.length;
 }

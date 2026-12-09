@@ -155,9 +155,20 @@ async function main() {
     { orgId: org.id, issueId: issue.id, slot: "half", priceInr: 6000 },
     { orgId: org.id, issueId: issue.id, slot: "quarter", priceInr: 3500 },
   ]);
+  await db.update(schema.issues).set({ adTargetInr: 50000 }).where(eq(schema.issues.id, issue.id));
   await db.insert(schema.adBookings).values([
     { orgId: org.id, issueId: issue.id, advertiserId: advs[0].id, slot: "full", priceInr: 10000, status: "confirmed" },
-    { orgId: org.id, issueId: issue.id, advertiserId: advs[1].id, slot: "half", priceInr: 6000, status: "lead" },
+    { orgId: org.id, issueId: issue.id, advertiserId: advs[1].id, slot: "half", priceInr: 6000, status: "lead", followUpOn: "2026-01-15", notes: "Call after the festival" },
+  ]);
+
+  // Last year's edition (archived, no pages) so renewals have something to show.
+  const [lastYear] = await db
+    .insert(schema.issues)
+    .values({ orgId: org.id, title: "Treasure Ki Abhivyakti", year: 2026, editionLabel: "प्रथम संस्करण", status: "published", archivedAt: new Date("2026-03-31T00:00:00Z") })
+    .returning();
+  await db.insert(schema.adBookings).values([
+    { orgId: org.id, issueId: lastYear.id, advertiserId: advs[0].id, slot: "full", priceInr: 9000, status: "paid" },
+    { orgId: org.id, issueId: lastYear.id, advertiserId: advs[2].id, slot: "quarter", priceInr: 3000, status: "paid" },
   ]);
 
 

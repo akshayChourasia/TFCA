@@ -6,6 +6,7 @@ import { db, schema } from "@/db";
 import { getCurrentUser } from "@/lib/auth";
 import { can } from "@/lib/roles";
 import { uploadDir } from "@/lib/uploads";
+import { imageSize } from "@/lib/image-size";
 
 export const runtime = "nodejs";
 
@@ -35,8 +36,10 @@ export async function POST(req: NextRequest) {
   const name = `${randomUUID()}.${ext}`;
   const dir = path.join(uploadDir(), org.slug);
   await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, name), Buffer.from(await file.arrayBuffer()));
+  const buf = Buffer.from(await file.arrayBuffer());
+  await writeFile(path.join(dir, name), buf);
   const url = `/uploads/${org.slug}/${name}`;
-  await db.insert(schema.mediaAssets).values({ orgId: org.id, url, fileName: file.name });
-  return NextResponse.json({ url });
+  const size = imageSize(buf);
+  await db.insert(schema.mediaAssets).values({ orgId: org.id, url, fileName: file.name, widthPx: size?.width ?? null, heightPx: size?.height ?? null });
+  return NextResponse.json({ url, widthPx: size?.width ?? null, heightPx: size?.height ?? null });
 }

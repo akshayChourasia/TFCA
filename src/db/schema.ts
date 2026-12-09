@@ -14,6 +14,7 @@ import {
   pgEnum,
   uniqueIndex,
   index,
+  date,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import type { BrandKit } from "@/lib/brand";
@@ -171,6 +172,8 @@ export const issues = pgTable(
     lockedById: uuid("locked_by_id").references(() => teamUsers.id, { onDelete: "set null" }),
     /** File name of the kept print PDF inside DATA_DIR/<org>/printed. */
     printedPdf: text("printed_pdf"),
+    /** Advertising revenue the team is aiming for, in rupees. */
+    adTargetInr: integer("ad_target_inr"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("issues_org").on(t.orgId)],
@@ -362,10 +365,23 @@ export const adBookings = pgTable(
     priceInr: integer("price_inr").notNull(),
     status: bookingStatusEnum("status").notNull().default("lead"),
     artworkUrl: text("artwork_url"),
+    artworkWidthPx: integer("artwork_width_px"),
+    artworkHeightPx: integer("artwork_height_px"),
     pageId: uuid("page_id").references(() => pages.id, { onDelete: "set null" }),
+    /** Next follow-up with the advertiser, and a short note on where things stand. */
+    followUpOn: date("follow_up_on"),
+    notes: text("notes"),
+    /** Proof approval link: the advertiser opens /proof/<token> without logging in. */
+    proofToken: text("proof_token"),
+    proofSentAt: timestamp("proof_sent_at", { withTimezone: true }),
+    proofExpiresAt: timestamp("proof_expires_at", { withTimezone: true }),
+    proofDecision: text("proof_decision").$type<"approved" | "changes">(),
+    proofDecidedAt: timestamp("proof_decided_at", { withTimezone: true }),
+    proofByName: text("proof_by_name"),
+    proofComment: text("proof_comment"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("bookings_issue").on(t.issueId)],
+  (t) => [index("bookings_issue").on(t.issueId), uniqueIndex("bookings_proof_token").on(t.proofToken)],
 );
 
 /** Invoices are issued in the portal; payment itself happens offline and is recorded here. */
