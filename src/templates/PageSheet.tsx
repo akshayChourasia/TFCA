@@ -61,7 +61,9 @@ function StandardFrame({ ctx, even }: { ctx: RenderContext; even: boolean }) {
     <>
       <div className="mag-header bleed-top" style={{ flexDirection: even ? "row" : "row-reverse" }}>
         <div className="mag-header-bar" />
-        <div className="mag-header-label">{ctx.section ?? ""}</div>
+        <div className="mag-header-label">
+          <SectionLabel section={ctx.section ?? ""} />
+        </div>
       </div>
       <div className="mag-footer bleed-bottom" style={{ flexDirection: even ? "row" : "row-reverse" }}>
         <div className="mag-footer-num">{String(ctx.pageNumber).padStart(2, "0")}</div>
@@ -70,6 +72,18 @@ function StandardFrame({ ctx, even }: { ctx: RenderContext; even: boolean }) {
         <div className="mag-footer-bar" />
       </div>
     </>
+  );
+}
+
+/** "Beyond Treasure..." is set as the 2026 logotype; any other section prints as a bold italic label. */
+function SectionLabel({ section }: { section: string }) {
+  const m = /^beyond\s+treasure(.*)$/i.exec(section.trim());
+  if (!m) return <>{section}</>;
+  return (
+    <span className="mag-bt">
+      <span className="mag-bt-beyond">Beyond</span> <span className="mag-bt-treasure">Treasure</span>
+      <span className="mag-bt-dots">{m[1] || "..."}</span>
+    </span>
   );
 }
 

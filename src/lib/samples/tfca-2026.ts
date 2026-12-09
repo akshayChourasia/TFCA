@@ -49,7 +49,9 @@ export const SAMPLE_AD_ART: Record<string, string> = {
 
 export const SAMPLE_COVER: Data = {
   heroImage: I("cover-township"),
-  badgeTop: "वार्षिक विशेषांक 2026",
+  logo: I("tfca-seal"),
+  logoCaption: "TREASURE FANTASY CRICKET ASSOCIATION",
+  badgeTop: "वार्षिक विशेषांक",
   badgeNote: "प्रथम संस्करण",
 };
 

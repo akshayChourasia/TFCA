@@ -18,13 +18,17 @@ export const article: TemplateDef = {
   titleOf: (d) => str(d, "title") || "Article",
   render: (d, ctx) => (
     <ContentArea even={ctx.pageNumber % 2 === 0}>
-      <div className="tpl-story">
+      <div className="tpl-story tpl-article">
         <header className="tpl-story-head">
           <h1>{str(d, "title")}</h1>
           {str(d, "author") && <div className="tpl-story-role">— {str(d, "author")}</div>}
         </header>
-        {str(d, "image") && <Img src={str(d, "image")} label="Image" style={{ width: "100%", height: "70mm", marginBottom: "4mm" }} />}
         <div className={str(d, "columns", "2") === "2" ? "mag-columns" : "mag-onecol"}>
+          {str(d, "image") && (
+            <figure className="tpl-story-photo">
+              <Img src={str(d, "image")} label="Image" style={{ width: "100%", height: str(d, "columns", "2") === "2" ? "62mm" : "90mm" }} />
+            </figure>
+          )}
           <div className="mag-prose">
             <Prose text={str(d, "body")} />
           </div>

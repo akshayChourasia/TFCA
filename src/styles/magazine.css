@@ -169,3 +169,82 @@
   break-inside: avoid;
   color: var(--accent, #1f5fa8);
 }
+
+/* ---- 2026 print look: frame, headings, photo frames, quote boxes ---- */
+.mag-header::after,
+.mag-footer::before {
+  content: ""; position: absolute; left: 10mm; right: 10mm; height: 0.35mm; background: var(--accent);
+}
+.mag-header::after { bottom: -1.4mm; }
+.mag-footer::before { top: 1.2mm; }
+.mag-header-label { font-family: "Noto Serif Devanagari", "Noto Serif", serif; font-weight: 700; font-style: italic; font-size: 16pt; color: #c8102e; }
+.mag-bt { font-style: normal; white-space: nowrap; }
+.mag-bt-beyond { font-family: "Noto Serif", serif; font-style: italic; font-weight: 400; color: #2b2b2b; font-size: 15pt; letter-spacing: -0.02em; }
+.mag-bt-treasure { font-family: "Noto Serif", serif; font-weight: 700; font-variant: small-caps; color: #e2711d; font-size: 15pt; letter-spacing: 0.02em; }
+.mag-bt-dots { color: #e2711d; font-weight: 700; }
+
+.mag-columns { column-rule: 0.35mm solid var(--accent); column-gap: 7mm; }
+.mag-prose { color: #111; font-size: 11pt; }
+.mag-prose p { margin: 0 0 2.4mm; line-height: 1.68; }
+.mag-prose li { line-height: 1.6; margin-bottom: 0.8mm; }
+.mag-prose h3 { color: #c8102e; font-size: 12pt; margin: 3.6mm 0 1.2mm; }
+.mag-prose h3::before { content: "✷ "; color: var(--accent); font-size: 10pt; }
+.mag-prose ul { list-style: "◆  "; }
+.mag-prose li::marker { color: var(--accent); }
+
+.mag-pullquote {
+  background: #dcebf8; border-radius: 2.5mm; padding: 3mm 3.5mm; margin: 2.5mm 0 3mm;
+  text-align: left; color: #10306b; font-size: 11pt; line-height: 1.4;
+}
+
+.tpl-story-head { margin: 0 0 3mm; break-inside: avoid; }
+.tpl-story-head h1 { color: var(--accent); font-size: 21pt; line-height: 1.22; }
+.tpl-story-head h2 { color: #c8102e; font-size: 13pt; margin-top: 1.5mm; }
+.tpl-article .tpl-story-head { text-align: center; margin-bottom: 4mm; }
+.tpl-article .tpl-story-head h1 { color: #c8102e; font-size: 24pt; }
+.tpl-story-photo { margin: 0 0 3.5mm 1.8mm; break-inside: avoid; }
+.tpl-story-photo > img, .tpl-story-photo > .mag-placeholder { border-radius: 3mm; box-shadow: -1.8mm 1.8mm 0 var(--accent); }
+.tpl-story-photo figcaption { font-size: 8pt; color: #222; margin-top: 2.6mm; }
+
+.tpl-qa { background: #f1f6fc; border-left: 1mm solid var(--accent); border-radius: 1.5mm; padding: 2.5mm 3mm; }
+.tpl-qa h4 { color: #c8102e; letter-spacing: 0.04em; }
+.tpl-qa-q { color: #10306b; }
+
+/* ---- 2026 print look: cover ---- */
+.tpl-cover-sky { height: 110mm; background: linear-gradient(to bottom, rgba(255,255,255,0.35), rgba(255,255,255,0.15) 60%, rgba(255,255,255,0)); }
+.tpl-cover-logo { position: absolute; left: 14mm; top: 10mm; width: 34mm; text-align: center; font-family: "Mukta", sans-serif; font-weight: 700; font-size: 6pt; line-height: 1.2; color: #1b1b2f; display: flex; flex-direction: column; align-items: center; gap: 1mm; }
+.tpl-cover-logo > img, .tpl-cover-logo > .mag-placeholder { box-shadow: 0 0.6mm 1.5mm rgba(0,0,0,0.35); }
+.tpl-cover-badge { right: 18mm; top: 13mm; border-left: 0.9mm solid #1b1b2f; padding-left: 3mm; color: #1b1b2f; font-family: "Mukta", sans-serif; font-weight: 800; font-size: 13pt; line-height: 1.1; max-width: 34mm; }
+.tpl-cover-year { font-size: 17pt; }
+.tpl-cover-note { font-family: "Noto Serif Devanagari", "Noto Serif", serif; font-style: italic; font-weight: 700; color: #a3182c; font-size: 13pt; margin-top: 1mm; white-space: nowrap; }
+.tpl-cover-mast { left: 34mm; top: 46mm; right: auto; }
+.tpl-cover .mag-masthead { color: #1b1b2f; }
+.tpl-cover .mag-masthead-small { font-family: "Plus Jakarta Sans", "Mukta", sans-serif; font-weight: 800; }
+.tpl-cover .mag-masthead-lg .mag-masthead-small { font-size: 20pt; }
+.tpl-cover .mag-masthead-lg .mag-masthead-strong { font-size: 27pt; letter-spacing: 0.01em; }
+.tpl-cover .mag-masthead-lg .mag-masthead-big { color: #8e1b2c; font-size: 58pt; text-shadow: 0 0.5mm 0 rgba(255,255,255,0.6); }
+.tpl-cover-sub { display: flex; align-items: center; gap: 3mm; font-family: "Mukta", sans-serif; font-weight: 700; letter-spacing: 0.14em; font-size: 9.5pt; color: #1b1b2f; margin-top: 1mm; }
+.tpl-cover-sub::before, .tpl-cover-sub::after { content: ""; width: 12mm; height: 0.35mm; background: #1b1b2f; }
+.tpl-cover-strap { font-family: "Mukta", sans-serif; font-size: 12pt; color: #1b1b2f; gap: 3mm; margin-top: 1.5mm; }
+.tpl-cover-strap span + span::before { margin-right: 3mm; color: #1b1b2f; }
+.tpl-cover-base { background: none; clip-path: none; height: 50mm; padding-top: 20mm; gap: 4.5mm; justify-content: center; }
+.tpl-cover-swoosh { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.tpl-cover-base > :not(.tpl-cover-swoosh) { position: relative; z-index: 1; }
+.tpl-cover-pillars { padding: 0 10mm; font-family: "Mukta", sans-serif; font-weight: 700; font-size: 9.5pt; letter-spacing: 0.06em; color: #fff; }
+.tpl-cover-pillars span { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1.5mm; }
+.tpl-cover-pillars span + span { border-left: 0.3mm solid rgba(241,208,138,0.6); padding-left: 0; }
+.tpl-cover-icon { width: 9mm; height: 9mm; color: #fff; }
+.tpl-cover-footer { display: flex; align-items: center; justify-content: center; gap: 4mm; font-family: "Mukta", sans-serif; font-weight: 700; letter-spacing: 0.12em; font-size: 9.5pt; color: #fff; }
+.tpl-cover-footer::before, .tpl-cover-footer::after { content: ""; width: 30mm; height: 0.4mm; background: linear-gradient(to right, transparent, #f1d08a, transparent); }
+
+/* ---- 2026 print look: directory and contents ---- */
+.tpl-directory-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; }
+.tpl-directory { font-size: 7.5pt; }
+.tpl-directory td { padding: 0.9mm 1.5mm; line-height: 1.25; }
+.tpl-directory th { padding: 1mm 1.5mm; }
+.tpl-directory-hi { display: block; font-size: 6.5pt; }
+.tpl-contents { font-size: 10pt; }
+.tpl-contents li { padding: 0.55mm 0; }
+.tpl-contents-title { padding-left: 0.5mm; }
+.tpl-contents { columns: 2; column-gap: 8mm; column-rule: 0.35mm solid var(--accent); }
+.tpl-contents li { break-inside: avoid; padding: 0.9mm 0; }

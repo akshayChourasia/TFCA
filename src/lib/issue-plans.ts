@@ -8,11 +8,15 @@ export type PlanPage = { templateKey: string; section: string | null; data: Reco
 export type IssuePlan = { key: string; name: string; description: string; pages: PlanPage[]; orgSlugs?: string[] };
 
 import { SAMPLE_AD_ART, SAMPLE_COVER, SAMPLE_PAGES, sampleKey } from "./samples/tfca-2026";
+import { MORE_TEXT } from "./samples/tfca-2026-more";
+import { MORE_TEXT_2 } from "./samples/tfca-2026-more2";
+import { MORE_TEXT_3 } from "./samples/tfca-2026-more3";
 
 const T = "TFCA";
 const BT = "Beyond Treasure...";
-const K = "Knowledge";
-const C = "Community";
+// The 2026 issue prints "TFCA" in the header of every page that isn't a Beyond Treasure profile.
+const K = T;
+const C = T;
 
 const ad = (layout: "full" | "halves" | "half-quarters" | "quarters", ...advertisers: string[]): PlanPage => ({
   templateKey: "ads",
@@ -110,8 +114,12 @@ const withSamples = (pages: PlanPage[]): PlanPage[] =>
       const slots = (p.data.slots as { advertiser: string }[]).map((s) => ({ advertiser: s.advertiser, artwork: SAMPLE_AD_ART[s.advertiser] ?? "" }));
       return { ...p, data: { ...p.data, slots } };
     }
-    const extra = SAMPLE_PAGES[sampleKey(p.templateKey, p.data)];
-    return extra ? { ...p, data: { ...p.data, ...extra } } : p;
+    const key = sampleKey(p.templateKey, p.data);
+    const extra = SAMPLE_PAGES[key];
+    if (!extra) return p;
+    const more = MORE_TEXT[key];
+    const body = [extra.body, more, MORE_TEXT_2[key], MORE_TEXT_3[key]].filter(Boolean).join("\n\n");
+    return { ...p, data: { ...p.data, ...extra, ...(body ? { body } : {}) } };
   });
 
 /** The same plan with every headline and advertiser left empty, for any township. */
