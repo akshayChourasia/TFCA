@@ -7,6 +7,8 @@
 export type PlanPage = { templateKey: string; section: string | null; data: Record<string, unknown> };
 export type IssuePlan = { key: string; name: string; description: string; pages: PlanPage[]; orgSlugs?: string[] };
 
+import { SAMPLE_AD_ART, SAMPLE_COVER, SAMPLE_PAGES, sampleKey } from "./samples/tfca-2026";
+
 const T = "TFCA";
 const BT = "Beyond Treasure...";
 const K = "Knowledge";
@@ -79,7 +81,7 @@ const TFCA_2026: PlanPage[] = [
   ad("full", "Yoga and Wellness Classes"), // 45
   ad("halves", "Shri Krupa", "Chouhan Builders"), // 46
   article("Career Guidance"), // 47
-  ad("quarters", "", "", "", ""), // 48
+  ad("quarters", "Poonam Boutique", "Mekhalin Tutorials", "Sharma Electricals", "Annapurna Tiffin"), // 48
   article("नर्मदा नदी"), // 49
   ad("halves", "Bada Paisaa", "Bright Dream Career"), // 50
   article("RRCAT"), // 51
@@ -100,6 +102,18 @@ const TFCA_2026: PlanPage[] = [
   ad("halves", "Goodwill Realtors", "SV Associates"), // back cover
 ];
 
+/** The 2026 plan with sample text, poems, placeholder photos and placeholder ads filled in. */
+const withSamples = (pages: PlanPage[]): PlanPage[] =>
+  pages.map((p) => {
+    if (p.templateKey === "cover") return { ...p, data: { ...p.data, ...SAMPLE_COVER } };
+    if (p.templateKey === "ads") {
+      const slots = (p.data.slots as { advertiser: string }[]).map((s) => ({ advertiser: s.advertiser, artwork: SAMPLE_AD_ART[s.advertiser] ?? "" }));
+      return { ...p, data: { ...p.data, slots } };
+    }
+    const extra = SAMPLE_PAGES[sampleKey(p.templateKey, p.data)];
+    return extra ? { ...p, data: { ...p.data, ...extra } } : p;
+  });
+
 /** The same plan with every headline and advertiser left empty, for any township. */
 const blankOf = (pages: PlanPage[]): PlanPage[] =>
   pages.map((p) => ({
@@ -116,8 +130,9 @@ export const BUILT_IN_PLANS: IssuePlan[] = [
   {
     key: "tfca-2026",
     name: "Treasure Ki Abhivyakti 2026 (68 pages)",
-    description: "The 2026 issue as printed: same page order, sections, headlines and advertisers, with the text and photos left to fill in.",
-    pages: TFCA_2026,
+    description:
+      "The 2026 issue's page order, sections, headlines and advertisers, filled with sample text, poems, placeholder photos and placeholder ads to replace.",
+    pages: withSamples(TFCA_2026),
     orgSlugs: ["tfca"],
   },
   {

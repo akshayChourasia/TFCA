@@ -69,7 +69,8 @@ export function ContentArea({ even, children, style }: { even: boolean; children
  *   - item       → bullet
  */
 export function Prose({ text }: { text: string }) {
-  const blocks = text.replace(/\r\n/g, "\n").split(/\n\s*\n/);
+  // A "## " line is always its own block, even with no blank line after it.
+  const blocks = text.replace(/\r\n/g, "\n").replace(/^(## .*)$/gm, "$1\n").split(/\n\s*\n/);
   return (
     <>
       {blocks.map((raw, i) => {
@@ -81,6 +82,17 @@ export function Prose({ text }: { text: string }) {
             <blockquote key={i} className="mag-pullquote">
               “{block.replace(/^>\s?/gm, "").trim()}”
             </blockquote>
+          );
+        if (block.split("\n").every((l) => l.trim().startsWith("| ")))
+          return (
+            <p key={i} className="mag-poem">
+              {block.split("\n").map((l, j) => (
+                <span key={j}>
+                  {l.trim().slice(2)}
+                  <br />
+                </span>
+              ))}
+            </p>
           );
         if (block.split("\n").every((l) => l.trim().startsWith("- ")))
           return (

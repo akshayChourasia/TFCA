@@ -20,7 +20,7 @@ export const story: TemplateDef = {
       label: "Story",
       type: "textarea",
       rows: 14,
-      help: "Blank line = new paragraph · ## Sub-heading · > Pull quote · - Bullet",
+      help: "Blank line = new paragraph · ## Sub-heading · > Pull quote · - Bullet · | Poem line",
     },
     {
       key: "qa",
