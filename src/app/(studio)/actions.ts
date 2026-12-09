@@ -9,6 +9,7 @@ import { requirePermission } from "@/lib/auth";
 import { can, type Permission } from "@/lib/roles";
 import { TEMPLATES, templateByKey } from "@/templates";
 import { assertEditable } from "@/lib/issue-state";
+import { FILLERS } from "@/lib/flatplan";
 
 const { issues, pages } = schema;
 
@@ -205,4 +206,51 @@ export async function saveFreeBoxes(pageId: string, boxes: unknown, base: "templ
     .where(eq(pages.id, page.id));
   revalidatePath(`/issues/${page.issueId}`);
   revalidatePath(`/issues/${page.issueId}/pages/${page.id}`);
+}
+
+// ---------- Flatplan helpers ----------
+
+/**
+ * Adds empty pages just before the back cover (or at the end when the issue
+ * has fewer than 2 pages). Empty pages show up as "needs filler".
+ */
+export async function addBlankPages(issueId: string, count: number) {
+  const org = (await requirePermission("issues.manage")).org;
+  const n = z.number().int().min(1).max(16).parse(count);
+  const issue = await db.query.issues.findFirst({ where: and(eq(issues.id, issueId), eq(issues.orgId, org.id)) });
+  if (!issue) throw new Error("Issue not found");
+  assertEditable(issue);
+  const rows = await db.query.pages.findMany({ where: eq(pages.issueId, issueId), orderBy: asc(pages.position) });
+  const at = rows.length >= 2 ? rows[rows.length - 1].position : rows.length;
+  await db.transaction(async (tx) => {
+    await tx
+      .update(pages)
+      .set({ position: sql`${pages.position} + ${n}` })
+      .where(and(eq(pages.issueId, issueId), gt(pages.position, at - 1)));
+    await tx.insert(pages).values(
+      Array.from({ length: n }, (_, i) => ({
+        orgId: org.id,
+        issueId,
+        position: at + i,
+        templateKey: "article",
+        section: "Filler",
+        data: { title: "" },
+        status: "empty" as const,
+      })),
+    );
+  });
+  await renumber(issueId);
+  revalidatePath(`/issues/${issueId}`);
+}
+
+/** Turns a page into one of the ready-made filler pages. */
+export async function fillPage(pageId: string, fillerKey: string) {
+  const { page } = await ownedPage(pageId, "issues.manage");
+  const f = FILLERS.find((x) => x.key === fillerKey);
+  if (!f) throw new Error("Unknown filler");
+  await db
+    .update(pages)
+    .set({ templateKey: f.templateKey, section: f.section, data: f.data, mode: "template", boxes: null, status: "draft", updatedAt: new Date() })
+    .where(eq(pages.id, page.id));
+  revalidatePath(`/issues/${page.issueId}`);
 }
