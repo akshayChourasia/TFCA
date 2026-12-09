@@ -43,7 +43,7 @@ export default async function StudioLayout({ children }: LayoutProps<"/">) {
     { group: "Production", label: "Templates", href: can(user.role, "issues.manage") ? "/templates" : null },
     { group: "Content & community", label: "Submissions", href: can(user.role, "pages.edit") ? "/submissions" : null },
     { group: "Content & community", label: "Editorial desk", href: can(user.role, "pages.edit") ? "/editorial" : null },
-    { group: "Content & community", label: "Members & directory", href: null },
+    { group: "Content & community", label: "Members & directory", href: can(user.role, "members.manage") ? "/members" : null },
     ...(can(user.role, "ads.manage") ? [{ group: "Publishing", label: "Advertisers & CRM", href: "/advertisers" }] : []),
     ...(can(user.role, "budget.manage") ? [{ group: "Publishing", label: "Budget & printing", href: issues[0] ? `/issues/${issues[0].id}/budget` : null }] : []),
     { group: "Publishing", label: "Preflight & export", href: issues[0] && can(user.role, "export") ? `/issues/${issues[0].id}/export` : null },

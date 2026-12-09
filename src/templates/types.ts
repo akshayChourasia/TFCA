@@ -46,7 +46,7 @@ export type Box = {
 export const SLOT_KEYS = ["section", "title", "subtitle", "author", "body", "quote", "photo"] as const;
 export type SlotKey = (typeof SLOT_KEYS)[number];
 
-export type DirectoryEntry = { name: string; unit: string | null; phone: string | null };
+export type DirectoryEntry = { name: string; nameHi?: string | null; unit: string | null; phone: string | null };
 export type TeamEntry = { name: string; creditTitle: string | null; creditQuote: string | null; photoUrl: string | null };
 export type ContentsEntry = { title: string; pageNumber: number; section: string | null };
 

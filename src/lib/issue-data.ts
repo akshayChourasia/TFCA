@@ -54,7 +54,7 @@ export async function loadIssue(orgId: string, issueId: string) {
   const ctx: Omit<RenderContext, "section" | "pageNumber"> = {
     brand: org.brand,
     issue: { title: issue.title, year: issue.year, editionLabel: issue.editionLabel },
-    directory: memberRows.map((m) => ({ name: m.name, unit: m.unit, phone: m.phone })),
+    directory: memberRows.map((m) => ({ name: m.name, nameHi: m.nameHi, unit: m.unit, phone: m.phone })),
     team: teamRows
       .filter((t) => t.creditTitle)
       .map((t) => ({ name: t.name, creditTitle: t.creditTitle, creditQuote: t.creditQuote, photoUrl: t.photoUrl })),

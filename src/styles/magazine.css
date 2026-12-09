@@ -135,6 +135,7 @@
 .tpl-directory { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
 .tpl-directory th { background: var(--primary); color: #fff; text-align: left; padding: 1mm 2mm; font-family: var(--font-heading); }
 .tpl-directory td { padding: 0.6mm 2mm; border-bottom: 0.2mm solid #ddd; }
+.tpl-directory-hi { color: #555; }
 .tpl-directory tr:nth-child(even) td { background: #f3f7fb; }
 
 /* ---- Contents ---- */

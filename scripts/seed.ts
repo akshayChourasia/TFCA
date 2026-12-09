@@ -73,16 +73,27 @@ async function main() {
     { orgId: org.id, name: "प्रूफ़रीडर", phone: "9000000005", role: "proofreader", creditTitle: "Proof Reading & Grammar" },
   ]);
 
-  const firstNames = ["अमित", "सुनीता", "राजेश", "प्रिया", "विकास", "नेहा", "संजय", "कविता", "आलोक", "मीना", "दीपक", "रश्मि"];
-  const lastNames = ["शर्मा", "पाटीदार", "जैन", "तिवारी", "चौहान", "सोलंकी"];
+  const firstNames: [string, string][] = [["Amit", "अमित"], ["Sunita", "सुनीता"], ["Rajesh", "राजेश"], ["Priya", "प्रिया"], ["Vikas", "विकास"], ["Neha", "नेहा"], ["Sanjay", "संजय"], ["Kavita", "कविता"], ["Alok", "आलोक"], ["Meena", "मीना"], ["Deepak", "दीपक"], ["Rashmi", "रश्मि"]];
+  const lastNames: [string, string][] = [["Sharma", "शर्मा"], ["Patidar", "पाटीदार"], ["Jain", "जैन"], ["Tiwari", "तिवारी"], ["Chouhan", "चौहान"], ["Solanki", "सोलंकी"]];
+  const seededAt = new Date("2026-11-01T10:00:00+05:30");
   await db.insert(schema.members).values(
-    Array.from({ length: 48 }, (_, i) => ({
-      orgId: org.id,
-      name: `${firstNames[i % firstNames.length]} ${lastNames[i % lastNames.length]}`,
-      unit: `${String.fromCharCode(65 + (i % 6))}-${101 + i}`,
-      phone: `90000${String(10000 + i).padStart(5, "0")}`,
-      showInDirectory: i % 7 !== 0,
-    })),
+    Array.from({ length: 48 }, (_, i) => {
+      const [fe, fh] = firstNames[i % firstNames.length];
+      const [le, lh] = lastNames[i % lastNames.length];
+      return {
+        orgId: org.id,
+        name: `${fe} ${le}`,
+        nameHi: `${fh} ${lh}`,
+        unit: `${String.fromCharCode(65 + (i % 6))}-${101 + i}`,
+        sector: `Sector ${(i % 3) + 1}`,
+        household: i % 4 === 0 ? "Spouse and 2 children" : null,
+        // A few households without a mobile on file.
+        phone: i % 11 === 5 ? null : `90000${String(10000 + i).padStart(5, "0")}`,
+        showInDirectory: i % 7 !== 0,
+        consentAt: seededAt,
+        consentSource: "import" as const,
+      };
+    }),
   );
 
   const [issue] = await db

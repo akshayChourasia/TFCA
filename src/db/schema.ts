@@ -145,10 +145,29 @@ export const members = pgTable(
     unit: text("unit"),
     phone: text("phone"),
     profession: text("profession"),
+    /** Name as it should print in Devanagari; typed by the resident or the team. */
+    nameHi: text("name_hi"),
+    /** Sector, block or tower, for filtering. */
+    sector: text("sector"),
+    /** Other people in the household, e.g. "Sarita, Rohit". */
+    household: text("household"),
+    email: text("email"),
+    /** Kept for the association's records; never printed. */
+    emergencyName: text("emergency_name"),
+    emergencyPhone: text("emergency_phone"),
+    /** Print consent: the resident agreed to appear in the printed directory. */
     showInDirectory: boolean("show_in_directory").notNull().default(true),
+    consentAt: timestamp("consent_at", { withTimezone: true }),
+    consentSource: text("consent_source").$type<"team" | "self" | "import">(),
+    notes: text("notes"),
+    /** Self-update link the resident opens without logging in (/update/<token>). */
+    updateToken: text("update_token"),
+    updateTokenExpiresAt: timestamp("update_token_expires_at", { withTimezone: true }),
+    selfUpdatedAt: timestamp("self_updated_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("members_org").on(t.orgId)],
+  (t) => [index("members_org").on(t.orgId), uniqueIndex("members_update_token").on(t.updateToken)],
 );
 
 export const issues = pgTable(
