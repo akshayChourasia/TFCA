@@ -14,7 +14,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the login page, the signed render pages headless Chromium opens,
+  // Everything except the login page, the public submission form, the signed render pages headless Chromium opens,
   // API routes (they check the session themselves), uploads and Next.js assets.
-  matcher: ["/((?!login|render|api|uploads|_next|favicon.ico).*)"],
+  matcher: ["/((?!login|submit|render|api|uploads|_next|favicon.ico).*)"],
 };

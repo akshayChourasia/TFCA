@@ -192,23 +192,60 @@ export const pages = pgTable(
   (t) => [index("pages_issue").on(t.issueId, t.position)],
 );
 
-/** Articles, profiles, poems etc. coming in from the team (email/WhatsApp). */
+export const submissionSourceEnum = pgEnum("submission_source", ["form", "whatsapp", "paper", "email"]);
+
+/**
+ * Resident submissions: stories, poems, articles, drawings, photos and
+ * milestones. `originalBody` is kept exactly as received; `body` is the
+ * edited version.
+ */
 export const contentItems = pgTable(
   "content_items",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
     issueId: uuid("issue_id").references(() => issues.id, { onDelete: "set null" }),
+    /** Short running number per township, shown as #042. */
+    number: integer("number").notNull().default(0),
     title: text("title").notNull(),
     authorName: text("author_name"),
+    unit: text("unit"),
+    phone: text("phone"),
+    email: text("email"),
     category: text("category").notNull().default("article"),
+    language: text("language").notNull().default("hi"),
+    source: submissionSourceEnum("source").notNull().default("form"),
+    originalBody: text("original_body").notNull().default(""),
     body: text("body").notNull().default(""),
     status: contentStatusEnum("status").notNull().default("received"),
+    /** Print and digital consent, given by the resident (or a parent for under-18s). */
+    consent: boolean("consent").notNull().default(false),
+    isMinor: boolean("is_minor").notNull().default(false),
+    parentName: text("parent_name"),
+    /** Why it was set aside, e.g. "keep for 2028". */
+    note: text("note"),
     assigneeId: uuid("assignee_id").references(() => teamUsers.id, { onDelete: "set null" }),
     pageId: uuid("page_id").references(() => pages.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("content_org").on(t.orgId)],
+);
+
+/** Photos and drawings attached to a submission. */
+export const submissionAssets = pgTable(
+  "submission_assets",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    orgId: uuid("org_id").notNull().references(() => organizations.id, { onDelete: "cascade" }),
+    contentId: uuid("content_id").notNull().references(() => contentItems.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    fileName: text("file_name").notNull(),
+    widthPx: integer("width_px"),
+    heightPx: integer("height_px"),
+    bytes: integer("bytes"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("submission_assets_content").on(t.contentId)],
 );
 
 export const mediaAssets = pgTable(
