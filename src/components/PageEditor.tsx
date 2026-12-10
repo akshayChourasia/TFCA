@@ -31,6 +31,8 @@ export function PageEditor({
   const [templateKey, setTemplateKey] = useState(initial.templateKey);
   const [section, setSection] = useState(initial.section ?? "");
   const [status, setStatus] = useState<Status>(initial.status);
+  /** Phones show the form or the page, not both. */
+  const [view, setView] = useState<"edit" | "preview">("edit");
   const tpl = templateByKey(templateKey);
   const [data, setData] = useState<Record<string, unknown>>({ ...tpl.defaults, ...initial.data });
   const [saved, setSaved] = useState(true);
@@ -81,7 +83,21 @@ export function PageEditor({
 
   return (
     <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(340px,440px)_1fr]">
-      <div className="space-y-4">
+      <div className="flex rounded-lg bg-surface-mid p-1 text-sm font-semibold lg:hidden" role="tablist" aria-label="Editor view">
+        {(["edit", "preview"] as const).map((v) => (
+          <button
+            key={v}
+            type="button"
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => setView(v)}
+            className={`flex-1 rounded-md py-2 ${view === v ? "bg-white text-primary shadow-sm" : "text-ink-muted"}`}
+          >
+            {v === "edit" ? "Edit" : "Preview page"}
+          </button>
+        ))}
+      </div>
+      <div className={`space-y-4 ${view === "preview" ? "hidden lg:block" : ""}`}>
         <div className="card p-4 space-y-3 text-sm">
           <label className="block">
             Template
@@ -269,6 +285,7 @@ export function PageEditor({
         )}
       </div>
 
+      <div className={`min-w-0 ${view === "edit" ? "hidden lg:block" : ""}`}>
       {freeMode ? (
         <FreeCanvas
           page={{ templateKey, section: section || null, mode: "free", data: { ...data, __freeBase: base }, boxes }}
@@ -282,6 +299,7 @@ export function PageEditor({
       ) : (
         <Preview page={{ templateKey, section: section || null, mode: "template", data, boxes: null }} ctx={ctx} />
       )}
+      </div>
     </div>
   );
 }

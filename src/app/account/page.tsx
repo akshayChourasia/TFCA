@@ -8,7 +8,7 @@ export default async function AccountPage(props: PageProps<"/account">) {
   const first = sp.first === "1" || user.mustChangePassword;
   return (
     <div className="min-h-screen flex items-center justify-center bg-[var(--background)] p-4">
-      <div className="w-full max-w-sm rounded-xl border bg-white p-8 shadow-sm">
+      <div className="w-full max-w-sm rounded-xl border bg-white p-4 md:p-8 shadow-sm">
         {!user.mustChangePassword && (
           <Link href="/issues" className="text-sm text-neutral-500 hover:underline">← Back</Link>
         )}

@@ -26,7 +26,7 @@ export default async function ReadPage(props: PageProps<"/read/[token]">) {
   const issue = await published(token);
   if (!issue || issue.deletedAt) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-neutral-900 p-8 text-center text-white">
+      <div className="flex min-h-screen items-center justify-center bg-neutral-900 p-4 md:p-8 text-center text-white">
         <div>
           <h1 className="text-xl font-semibold">This magazine isn&apos;t online right now</h1>
           <p className="mt-2 text-sm text-white/70">Ask the magazine team for the current link.</p>
@@ -45,7 +45,7 @@ export default async function ReadPage(props: PageProps<"/read/[token]">) {
       title: p.title,
       node: hidden ? (
         <div className="flex h-full w-full flex-col items-center justify-center bg-[#fbf7ef] p-12 text-center" style={{ width: "210mm", height: "297mm" }}>
-          <div className="text-3xl font-semibold text-[#1b365d]">टेलीफोन डायरेक्टरी</div>
+          <div className="text-2xl md:text-3xl font-semibold text-[#1b365d]">टेलीफोन डायरेक्टरी</div>
           <p className="mt-4 text-xl text-neutral-600">The telephone directory is only in the printed copy, to keep residents&apos; numbers private.</p>
         </div>
       ) : (

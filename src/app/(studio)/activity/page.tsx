@@ -24,7 +24,7 @@ const timeFmt = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-d
 export default async function ActivityPage({ searchParams }: PageProps<"/activity">) {
   const user = await requireUser();
   if (!can(user.role, "pages.edit") && !can(user.role, "ads.manage"))
-    return <div className="p-8 text-neutral-600">Your role can&apos;t see the activity log.</div>;
+    return <div className="p-4 md:p-8 text-neutral-600">Your role can&apos;t see the activity log.</div>;
   const sp = await searchParams;
   const pick = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const type = TYPES.some((t) => t.key === pick("type")) ? pick("type") : "";
@@ -76,10 +76,10 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
               : null;
 
   return (
-    <div className="max-w-5xl space-y-5 p-8">
-      <div className="rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+    <div className="max-w-5xl space-y-5 p-4 md:p-8">
+      <div className="rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-5 md:p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="history" className="text-[14px]" />Activity log</div>
-<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Activity log</h1>
+<h1 className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Activity log</h1>
         <p className="mt-1 text-sm text-neutral-600">Every change by the team. Page edits, deleted pages, edited entries and removed members can be put back.</p>
       </div>
       {entity && (
@@ -89,7 +89,7 @@ export default async function ActivityPage({ searchParams }: PageProps<"/activit
         </div>
       )}
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <nav className="flex gap-1" aria-label="Type">
+        <nav className="flex flex-wrap gap-1" aria-label="Type">
           {TYPES.map((t) => (
             <Link key={t.key} href={href({ type: t.key })} className={`rounded-full border px-3 py-1 ${type === t.key ? "border-[#1b365d] bg-[#1b365d] text-white" : "bg-white"}`}>
               {t.label}

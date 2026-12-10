@@ -23,7 +23,7 @@ const timeFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short
 
 export default async function EditorialPage({ searchParams }: PageProps<"/editorial">) {
   const user = await requireUser();
-  if (!can(user.role, "pages.edit")) return <div className="p-8 text-neutral-600">Only the editorial team can use the Editorial desk.</div>;
+  if (!can(user.role, "pages.edit")) return <div className="p-4 md:p-8 text-neutral-600">Only the editorial team can use the Editorial desk.</div>;
   const sp = await searchParams;
   const view = sp.view === "kanban" || sp.view === "style" ? sp.view : "desk";
   const selectedId = typeof sp.id === "string" ? sp.id : "";
@@ -49,11 +49,11 @@ export default async function EditorialPage({ searchParams }: PageProps<"/editor
   ];
 
   return (
-    <div className="p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+    <div className="p-4 md:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-5 md:p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="edit_note" className="text-[14px]" />Editorial & proofreading</div>
-<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Editorial desk</h1>
+<h1 className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Editorial desk</h1>
           <p className="mt-1 text-sm text-neutral-600">
             Edit and proofread entries side by side with the original. The resident&apos;s original is never changed.
           </p>
@@ -159,7 +159,7 @@ async function Desk(props: {
   const { selected, queue, rules } = props;
   if (!selected) {
     return (
-      <div className="rounded-lg border border-dashed bg-white p-8 text-center text-sm text-neutral-600">
+      <div className="rounded-lg border border-dashed bg-white p-4 md:p-8 text-center text-sm text-neutral-600">
         Nothing is waiting on the desk. Shortlist entries in <Link href="/submissions" className="text-[#006398] underline">Submissions</Link>, or import Word files.
       </div>
     );

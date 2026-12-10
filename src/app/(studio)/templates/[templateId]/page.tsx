@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function TemplateBuilderPage(props: PageProps<"/templates/[templateId]">) {
   const { templateId } = await props.params;
   const user = await requireUser();
-  if (!can(user.role, "issues.manage")) return <div className="p-8 text-neutral-600">Only editors, designers and admins can manage templates.</div>;
+  if (!can(user.role, "issues.manage")) return <div className="p-4 md:p-8 text-neutral-600">Only editors, designers and admins can manage templates.</div>;
   if (!/^[0-9a-f-]{36}$/i.test(templateId)) notFound();
   const tpl = await db.query.customTemplates.findFirst({
     where: and(eq(schema.customTemplates.id, templateId), eq(schema.customTemplates.orgId, user.org.id)),
@@ -72,7 +72,7 @@ export default async function TemplateBuilderPage(props: PageProps<"/templates/[
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 md:p-8">
       <nav className="mb-3 text-sm text-neutral-500" aria-label="Breadcrumb">
         <Link href="/templates" className="hover:underline">Templates</Link> <span aria-hidden>›</span> <span>Builder</span>
         {tpl.archivedAt && <span className="ml-2 rounded bg-neutral-200 px-1.5 py-0.5 text-xs text-neutral-700">Archived</span>}

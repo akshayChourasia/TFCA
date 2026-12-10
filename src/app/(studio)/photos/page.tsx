@@ -17,7 +17,7 @@ const FILTERS = [
 
 export default async function PhotosPage({ searchParams }: PageProps<"/photos">) {
   const user = await requireUser();
-  if (!can(user.role, "pages.edit")) return <div className="p-8 text-neutral-600">Your role can&apos;t see the photo library.</div>;
+  if (!can(user.role, "pages.edit")) return <div className="p-4 md:p-8 text-neutral-600">Your role can&apos;t see the photo library.</div>;
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase() : "";
   const filter = FILTERS.some((f) => f.key === sp.show) ? (sp.show as string) : "";
@@ -42,11 +42,11 @@ export default async function PhotosPage({ searchParams }: PageProps<"/photos">)
   };
 
   return (
-    <div className="space-y-5 p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+    <div className="space-y-5 p-4 md:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-5 md:p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="photo_library" className="text-[14px]" />Photo library</div>
-<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Photo library</h1>
+<h1 className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Photo library</h1>
           <p className="mt-1 text-sm text-neutral-600">
             {all.length} photos from the team and residents. {counts.unused} not used yet, {counts.low} too small to print sharp.
           </p>

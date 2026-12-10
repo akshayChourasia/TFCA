@@ -44,11 +44,11 @@ export default async function SchedulePage(props: PageProps<"/issues/[issueId]/s
   const delivery = rows.find((d) => d.kind === "delivery")?.dueOn;
 
   return (
-    <div className="max-w-4xl space-y-6 p-8">
-      <div className="rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+    <div className="max-w-4xl space-y-6 p-4 md:p-8">
+      <div className="rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-5 md:p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <Link href={`/issues/${issue.id}`} className="text-sm text-neutral-500 hover:underline">← Flatplan</Link>
         <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="event" className="text-[14px]" />Deadlines</div>
-<h1 className="mt-1 font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Deadlines · {issue.title} {issue.year}</h1>
+<h1 className="mt-1 font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Deadlines · {issue.title} {issue.year}</h1>
         <p className="mt-1 text-sm text-neutral-600" role="status">
           {list.length === 0
             ? "No deadlines yet."

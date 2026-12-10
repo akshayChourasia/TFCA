@@ -41,7 +41,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 export default async function SubmissionsPage({ searchParams }: PageProps<"/submissions">) {
   const user = await requireUser();
-  if (!can(user.role, "pages.edit")) return <div className="p-8 text-neutral-600">Only the editorial team can see submissions.</div>;
+  if (!can(user.role, "pages.edit")) return <div className="p-4 md:p-8 text-neutral-600">Only the editorial team can see submissions.</div>;
   const sp = await searchParams;
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const cat = one("cat");
@@ -120,11 +120,11 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/subm
   const counts = (k: string) => all.filter((a) => a.category === k).length;
 
   return (
-    <div className="p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
+    <div className="p-4 md:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-gradient-to-br from-surface-low to-surface-mid p-5 md:p-6 shadow-[0px_1px_8px_0px_rgba(0,0,0,0.04)]">
         <div>
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.66px] text-secondary"><Icon name="move_to_inbox" className="text-[14px]" />Submissions & intake</div>
-<h1 className="font-serif text-3xl font-bold tracking-[-0.5px] text-primary">Submissions</h1>
+<h1 className="font-serif text-2xl md:text-3xl font-bold tracking-[-0.5px] text-primary">Submissions</h1>
           <p className="mt-1 text-sm text-neutral-600">
             Stories, poems, drawings and photos from residents. The original is always kept; edits happen on the Editorial desk.
           </p>

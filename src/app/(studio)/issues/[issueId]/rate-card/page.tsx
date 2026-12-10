@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function RateCardPage(props: PageProps<"/issues/[issueId]/rate-card">) {
   const { issueId } = await props.params;
   const user = await requireUser();
-  if (!can(user.role, "ads.manage")) return <div className="p-8 text-neutral-600">Only admins and ad managers can see the rate card.</div>;
+  if (!can(user.role, "ads.manage")) return <div className="p-4 md:p-8 text-neutral-600">Only admins and ad managers can see the rate card.</div>;
   const issue = await db.query.issues.findFirst({ where: and(eq(schema.issues.id, issueId), eq(schema.issues.orgId, user.org.id)) });
   if (!issue) notFound();
   const [rates, sold] = await Promise.all([
@@ -23,13 +23,13 @@ export default async function RateCardPage(props: PageProps<"/issues/[issueId]/r
   ]);
   const org = user.org;
   return (
-    <div className="p-8 print:p-0">
+    <div className="p-4 md:p-8 print:p-0">
       <div className="mb-4 flex justify-end print:hidden">
         <PrintButton label="Print or save as PDF" />
       </div>
-      <article className="mx-auto max-w-2xl card p-10 print:border-0 print:p-6">
+      <article className="mx-auto max-w-2xl card p-5 md:p-10 print:border-0 print:p-6">
         <div className="text-xs font-semibold uppercase tracking-widest text-[#8b1e2d]">{org.name}</div>
-        <h1 className="mt-1 font-serif text-3xl font-bold">
+        <h1 className="mt-1 font-serif text-2xl md:text-3xl font-bold">
           {issue.title} {issue.year}
         </h1>
         <p className="mt-1 text-neutral-600">Advertising rate card{issue.editionLabel ? ` · ${issue.editionLabel}` : ""}</p>
