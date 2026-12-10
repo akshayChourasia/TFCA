@@ -1,6 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db, schema } from "@/db";
 import {
@@ -12,6 +13,7 @@ import {
   loginBlocked,
   recordLoginFailure,
 } from "@/lib/auth";
+import { TOUR_COOKIE } from "@/lib/tour";
 import { MIN_PASSWORD, hashPassword, normalizePhone, verifyPassword } from "@/lib/password";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -37,6 +39,8 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   }
   clearLoginFailures(phone);
   await createSession(match.id, match.orgId);
+  // Open the studio tour once after this sign-in; the tour clears it when skipped or finished.
+  (await cookies()).set(TOUR_COOKIE, "1", { path: "/", sameSite: "lax", maxAge: 60 * 60 });
   redirect(match.mustChangePassword ? "/account?first=1" : "/issues");
 }
 

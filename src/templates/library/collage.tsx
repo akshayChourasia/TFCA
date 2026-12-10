@@ -1,5 +1,5 @@
 import type { TemplateDef } from "../types";
-import { ContentArea, Img, list, str } from "../parts";
+import { ContentArea, Img, fitOf, list, str } from "../parts";
 
 export const collage: TemplateDef = {
   key: "collage",
@@ -15,7 +15,12 @@ export const collage: TemplateDef = {
       type: "list",
       itemLabel: "Photo",
       itemFields: [
-        { key: "src", label: "Photo", type: "image" },
+        {
+          key: "src",
+          label: "Photo",
+          type: "image",
+          tip: "One tile of the photo grid. Tiles are cropped to the same shape (1 to 3 per row depending on how many photos there are). Use a photo at least 800 × 800 px; use Size & crop to choose which part shows.",
+        },
         { key: "caption", label: "Caption", type: "text" },
       ],
     },
@@ -33,7 +38,7 @@ export const collage: TemplateDef = {
           <div className="tpl-collage-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
             {(photos.length ? photos : [{ src: "", caption: "" }]).map((p, i) => (
               <figure key={i}>
-                <Img src={p.src} label={`Photo ${i + 1}`} style={{ width: "100%", height: "100%" }} />
+                <Img src={p.src} label={`Photo ${i + 1}`} fit={fitOf(p as Record<string, unknown>, "src")} style={{ width: "100%", height: "100%" }} />
                 {p.caption && <figcaption>{p.caption}</figcaption>}
               </figure>
             ))}

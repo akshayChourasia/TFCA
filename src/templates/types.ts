@@ -5,7 +5,16 @@ import type { BrandKit } from "@/lib/brand";
 export type FieldDef =
   | { key: string; label: string; type: "text"; placeholder?: string }
   | { key: string; label: string; type: "textarea"; rows?: number; help?: string }
-  | { key: string; label: string; type: "image"; help?: string }
+  | {
+      key: string;
+      label: string;
+      type: "image";
+      help?: string;
+      /** What this image is for on the page and the size it needs; shown as a tooltip by the field. */
+      tip?: string;
+      /** The frame height can be changed per page, in mm. The setting is stored under `${key}Fit`. */
+      frame?: { min: number; max: number; default: number };
+    }
   | { key: string; label: string; type: "select"; options: { value: string; label: string }[] }
   | {
       key: string;
