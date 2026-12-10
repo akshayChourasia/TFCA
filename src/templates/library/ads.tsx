@@ -1,5 +1,5 @@
 import type { TemplateDef } from "../types";
-import { ContentArea, Img, list, str } from "../parts";
+import { ContentArea, Img, fitOf, list, str } from "../parts";
 
 const LAYOUTS: Record<string, { areas: string; slots: number; label: string }> = {
   full: { areas: '"a"', slots: 1, label: "One full page ad" },
@@ -30,7 +30,12 @@ export const ads: TemplateDef = {
       itemLabel: "Ad",
       itemFields: [
         { key: "advertiser", label: "Advertiser", type: "text" },
-        { key: "artwork", label: "Artwork (300 dpi)", type: "image" },
+        {
+          key: "artwork",
+          label: "Artwork (300 dpi)",
+          type: "image",
+          tip: "Finished ad from the advertiser at 300 dpi. Full page: 2150 × 2940 px (182 × 249 mm). Half page: 2150 × 1440 px. Quarter page: 1050 × 1440 px. If it is a different shape, choose “Show whole image” in Size & crop so nothing is cut off.",
+        },
       ],
     },
   ],
@@ -41,7 +46,7 @@ export const ads: TemplateDef = {
   },
   render: (d, ctx) => {
     const layout = LAYOUTS[str(d, "layout", "full")] ?? LAYOUTS.full;
-    const slots = list<{ advertiser: string; artwork: string }>(d, "slots");
+    const slots = list<{ advertiser: string; artwork: string; artworkFit?: unknown }>(d, "slots");
     return (
       <ContentArea even={ctx.pageNumber % 2 === 0}>
         <div className="tpl-ads" style={{ gridTemplateAreas: layout.areas }}>
@@ -49,7 +54,7 @@ export const ads: TemplateDef = {
             const s = slots[i] ?? { advertiser: "", artwork: "" };
             return (
               <div key={i} style={{ gridArea: "abcd"[i] }} className="tpl-ad-slot">
-                <Img src={s.artwork} label={s.advertiser ? `Artwork: ${s.advertiser}` : "Ad artwork"} style={{ width: "100%", height: "100%" }} />
+                <Img src={s.artwork} fit={fitOf(s as Record<string, unknown>, "artwork")} label={s.advertiser ? `Artwork: ${s.advertiser}` : "Ad artwork"} style={{ width: "100%", height: "100%" }} />
               </div>
             );
           })}

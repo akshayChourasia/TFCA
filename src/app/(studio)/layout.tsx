@@ -7,6 +7,7 @@ import { ROLE_LABELS, can } from "@/lib/roles";
 import { readOnlyReason } from "@/lib/issue-state";
 import { dueLabel, todayIST } from "@/lib/deadlines";
 import { logout } from "@/app/auth-actions";
+import { Tour, TourButton } from "@/components/Tour";
 import { MobileNav, Sidebar, StatusStrip, TopBar, type NavItem, type ShellIssue } from "@/components/Shell";
 
 export default async function StudioLayout({ children }: LayoutProps<"/">) {
@@ -106,6 +107,7 @@ export default async function StudioLayout({ children }: LayoutProps<"/">) {
             mobileNav={<MobileNav items={nav} role={ROLE_LABELS[user.role]} footer={brandCard} />}
             menu={
               <>
+                <TourButton className={menuItem} />
                 <Link href="/account" className={menuItem}>Change password</Link>
                 <form action={logout}>
                   <button className={menuItem}>Log out</button>
@@ -118,6 +120,7 @@ export default async function StudioLayout({ children }: LayoutProps<"/">) {
         <div className="contents print:hidden">
           <StatusStrip issues={issues} />
         </div>
+        <Tour />
       </div>
     </div>
   );

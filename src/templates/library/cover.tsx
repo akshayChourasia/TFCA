@@ -1,5 +1,5 @@
 import type { TemplateDef } from "../types";
-import { Img, Masthead, list, str } from "../parts";
+import { Img, Masthead, fitOf, list, str } from "../parts";
 
 export const cover: TemplateDef = {
   key: "cover",
@@ -7,8 +7,18 @@ export const cover: TemplateDef = {
   description: "Masthead, edition badge, full-bleed hero photo and the five pillars.",
   frame: "none",
   fields: [
-    { key: "heroImage", label: "Hero photo (full bleed)", type: "image" },
-    { key: "logo", label: "Association logo (round, top left)", type: "image" },
+    {
+      key: "heroImage",
+      label: "Hero photo (full bleed)",
+      type: "image",
+      tip: "Fills the whole cover and runs 3 mm past every edge. Use a tall (portrait) image, at least 2560 × 3620 px. Keep the important part in the middle: the masthead covers the top and the maroon band covers the bottom quarter.",
+    },
+    {
+      key: "logo",
+      label: "Association logo (round, top left)",
+      type: "image",
+      tip: "Shown as a 24 mm circle at the top left. Use a square image, at least 300 × 300 px, with the logo centred; the corners are cut off.",
+    },
     { key: "logoCaption", label: "Logo caption", type: "text", placeholder: "TREASURE FANTASY CRICKET ASSOCIATION" },
     { key: "badgeTop", label: "Badge line 1", type: "text", placeholder: "वार्षिक विशेषांक" },
     { key: "badgeNote", label: "Badge line 2", type: "text", placeholder: "द्वितीय संस्करण" },
@@ -46,11 +56,11 @@ export const cover: TemplateDef = {
   titleOf: () => "Cover",
   render: (d, ctx) => (
     <div className="tpl-cover">
-      <Img src={str(d, "heroImage")} label="Hero photo" style={{ position: "absolute", top: "calc(-1 * var(--bleed, 0mm))", left: "calc(-1 * var(--bleed, 0mm))", width: "calc(100% + 2 * var(--bleed, 0mm))", height: "calc(100% + 2 * var(--bleed, 0mm))", maxWidth: "none" }} />
+      <Img src={str(d, "heroImage")} label="Hero photo" fit={fitOf(d, "heroImage")} style={{ position: "absolute", top: "calc(-1 * var(--bleed, 0mm))", left: "calc(-1 * var(--bleed, 0mm))", width: "calc(100% + 2 * var(--bleed, 0mm))", height: "calc(100% + 2 * var(--bleed, 0mm))", maxWidth: "none" }} />
       <div className="tpl-cover-sky bleed-top" />
       {str(d, "logo") || str(d, "logoCaption") ? (
         <div className="tpl-cover-logo">
-          {str(d, "logo") ? <Img src={str(d, "logo")} label="Logo" style={{ width: "24mm", height: "24mm", borderRadius: "50%" }} /> : null}
+          {str(d, "logo") ? <Img src={str(d, "logo")} label="Logo" fit={fitOf(d, "logo")} style={{ width: "24mm", height: "24mm", borderRadius: "50%" }} /> : null}
           {str(d, "logoCaption") ? <div>{str(d, "logoCaption")}</div> : null}
         </div>
       ) : null}

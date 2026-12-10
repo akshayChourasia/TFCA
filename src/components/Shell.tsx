@@ -68,7 +68,7 @@ export function Sidebar({ items, onNavigate }: { items: NavItem[]; onNavigate?: 
   };
   const more = items.filter((i) => i.more);
   return (
-    <nav className="flex flex-col gap-1 px-2" aria-label="Studio">
+    <nav className="flex flex-col gap-1 px-2" aria-label="Studio" data-tour={onNavigate ? undefined : "nav"}>
       {items.filter((i) => !i.more).map(link)}
       {more.length > 0 && (
         <>
@@ -102,6 +102,7 @@ export function MobileNav({ items, role, footer }: { items: NavItem[]; role: str
       <button
         type="button"
         aria-label="Open menu"
+        data-tour="nav"
         aria-expanded={open}
         onClick={() => setOpen(true)}
         className="-ml-1 flex size-10 shrink-0 items-center justify-center rounded-lg text-primary hover:bg-surface-high lg:hidden"
@@ -153,6 +154,7 @@ function SearchBox() {
   return (
     <form
       role="search"
+      data-tour="search"
       className="hidden md:block"
       onSubmit={(e) => {
         e.preventDefault();
@@ -195,7 +197,7 @@ export function TopBar(props: {
         <div className="text-[11px] font-medium text-ink-muted">Magazine Studio</div>
       </div>
       {issue ? (
-        <div className="flex min-w-0 items-center gap-2 rounded-lg bg-surface-mid px-2 py-1">
+        <div className="flex min-w-0 items-center gap-2 rounded-lg bg-surface-mid px-2 py-1" data-tour="issue">
           <select
             aria-label="Issue"
             value={issue.id}
@@ -219,12 +221,12 @@ export function TopBar(props: {
       )}
       <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
         <SearchBox />
-        <Link href="/search" aria-label="Search" className="flex size-9 items-center justify-center rounded text-ink hover:bg-surface-high md:hidden">
+        <Link href="/search" aria-label="Search" data-tour="search" className="flex size-9 items-center justify-center rounded text-ink hover:bg-surface-high md:hidden">
           <Icon name="search" className="text-[20px]" />
         </Link>
         {issue && (
           <>
-            <Link className={btn} href={`/issues/${issue.id}/preview`} aria-label="Preview">
+            <Link className={btn} href={`/issues/${issue.id}/preview`} aria-label="Preview" data-tour="preview">
               <Icon name="visibility" className="text-[16px]" />
               <span className="hidden sm:inline">Preview</span>
             </Link>
@@ -235,14 +237,14 @@ export function TopBar(props: {
               </Link>
             )}
             {canExport && (
-              <Link aria-label="Export PDF" className="flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded bg-primary-container px-2.5 py-1.5 text-sm font-semibold text-white hover:bg-primary" href={`/issues/${issue.id}/export`}>
+              <Link aria-label="Export PDF" data-tour="export" className="flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded bg-primary-container px-2.5 py-1.5 text-sm font-semibold text-white hover:bg-primary" href={`/issues/${issue.id}/export`}>
                 <Icon name="picture_as_pdf" className="text-[16px]" />
                 <span className="hidden sm:inline">Export PDF</span>
               </Link>
             )}
           </>
         )}
-        <details className="group relative sm:ml-2">
+        <details className="group relative sm:ml-2" data-tour="user">
           <summary className="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
             <span className="hidden text-right leading-tight xl:block">
               <span className="block text-sm font-bold text-ink">{props.user.name}</span>

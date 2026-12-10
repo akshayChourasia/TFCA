@@ -8,6 +8,7 @@ import { TEMPLATES, templateByKey } from "@/templates";
 import { MagazinePage } from "@/templates/MagazinePage";
 import type { Box, FieldDef, RenderContext } from "@/templates/types";
 import { A4 } from "@/templates/geometry";
+import type { ImgFit } from "@/templates/parts";
 
 type Status = "empty" | "draft" | "proofreading" | "approved" | "locked";
 const STATUSES: Status[] = ["draft", "proofreading", "approved", "locked"];
@@ -265,7 +266,14 @@ export function PageEditor({
         {!(freeMode && base === "blank") && (
           <fieldset disabled={locked} className="card p-4 space-y-4 text-sm disabled:opacity-60">
             {tpl.fields.map((f) => (
-              <Field key={f.key} field={f} value={data[f.key]} onChange={(v) => update(f.key, v)} />
+              <Field
+                key={f.key}
+                field={f}
+                value={data[f.key]}
+                onChange={(v) => update(f.key, v)}
+                fit={data[`${f.key}Fit`] as ImgFit | undefined}
+                onFit={(v) => update(`${f.key}Fit`, v)}
+              />
             ))}
           </fieldset>
         )}
@@ -357,7 +365,20 @@ function Preview({
   );
 }
 
-function Field({ field, value, onChange }: { field: FieldDef; value: unknown; onChange: (v: unknown) => void }) {
+function Field({
+  field,
+  value,
+  onChange,
+  fit,
+  onFit,
+}: {
+  field: FieldDef;
+  value: unknown;
+  onChange: (v: unknown) => void;
+  /** Image fields: how the image sits in its frame on this page. */
+  fit?: ImgFit;
+  onFit?: (v: ImgFit | undefined) => void;
+}) {
   const input = "mt-1 block w-full rounded border px-2 py-1.5";
   switch (field.type) {
     case "text":
@@ -392,7 +413,12 @@ function Field({ field, value, onChange }: { field: FieldDef; value: unknown; on
         </label>
       );
     case "image":
-      return <ImageField label={field.label} value={(value as string) ?? ""} onChange={onChange} />;
+      return (
+        <div>
+          <ImageField label={field.label} tip={field.tip} value={(value as string) ?? ""} onChange={onChange} />
+          {typeof value === "string" && value && onFit && <FitControls fit={fit ?? {}} frame={field.frame} onChange={onFit} />}
+        </div>
+      );
     case "list": {
       const items = Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
       const set = (next: Record<string, unknown>[]) => onChange(next);
@@ -416,6 +442,8 @@ function Field({ field, value, onChange }: { field: FieldDef; value: unknown; on
                     field={sub}
                     value={item[sub.key]}
                     onChange={(v) => set(items.map((it, j) => (j === i ? { ...it, [sub.key]: v } : it)))}
+                    fit={item[`${sub.key}Fit`] as ImgFit | undefined}
+                    onFit={(v) => set(items.map((it, j) => (j === i ? { ...it, [`${sub.key}Fit`]: v } : it)))}
                   />
                 ))}
               </div>
@@ -430,13 +458,129 @@ function Field({ field, value, onChange }: { field: FieldDef; value: unknown; on
   }
 }
 
-function ImageField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+/** An ⓘ button that explains a field. Opens on hover, focus or tap. */
+function InfoTip({ text, label }: { text: string; label: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative inline-flex align-middle" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        aria-label={`About ${label}`}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        onBlur={() => setOpen(false)}
+        className="ml-1 flex size-5 items-center justify-center rounded-full text-secondary hover:bg-surface-high"
+      >
+        <span aria-hidden className="icon text-[16px]">info</span>
+      </button>
+      {open && (
+        <span role="tooltip" className="absolute left-0 top-6 z-30 w-72 max-w-[80vw] rounded-lg bg-ink px-3 py-2 text-xs font-normal leading-relaxed text-white shadow-lg">
+          {text}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** Stretch, shrink and crop one image on this page. */
+function FitControls({
+  fit,
+  frame,
+  onChange,
+}: {
+  fit: ImgFit;
+  frame?: { min: number; max: number; default: number };
+  onChange: (v: ImgFit | undefined) => void;
+}) {
+  const set = (patch: Partial<ImgFit>) => onChange({ ...fit, ...patch });
+  const mode = fit.mode ?? "fill";
+  const zoom = fit.zoom ?? 100;
+  const changed = Object.keys(fit).length > 0;
+  const range = "mt-1 block w-full accent-[var(--color-primary-container)]";
+  // Starts open when this image was already adjusted; then stays as the user leaves it.
+  const [open, setOpen] = useState(changed);
+  return (
+    <details className="mt-2 rounded-lg bg-surface-low px-3 py-2" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="cursor-pointer select-none text-sm font-semibold text-primary">
+        Size & crop{changed ? " · changed" : ""}
+      </summary>
+      <div className="mt-2 space-y-3 text-xs">
+        {frame && (
+          <label className="block">
+            <span className="flex justify-between">
+              <span>Frame height on the page</span>
+              <b>{fit.h ?? frame.default} mm</b>
+            </span>
+            <input
+              type="range"
+              min={frame.min}
+              max={frame.max}
+              step={1}
+              value={fit.h ?? frame.default}
+              onChange={(e) => set({ h: Number(e.target.value) })}
+              className={range}
+              aria-label="Frame height in millimetres"
+            />
+            <span className="flex justify-between text-ink-muted">
+              <span>Smaller</span>
+              <span>Larger</span>
+            </span>
+          </label>
+        )}
+        <div role="radiogroup" aria-label="How the image fills its frame" className="flex rounded-md bg-surface-mid p-0.5 font-semibold">
+          {(
+            [
+              ["fill", "Fill the frame (crop)"],
+              ["fit", "Show whole image"],
+            ] as const
+          ).map(([v, l]) => (
+            <button
+              key={v}
+              type="button"
+              role="radio"
+              aria-checked={mode === v}
+              onClick={() => set({ mode: v })}
+              className={`flex-1 rounded px-2 py-1.5 ${mode === v ? "bg-white text-primary shadow-sm" : "text-ink-muted"}`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        <label className="block">
+          <span className="flex justify-between">
+            <span>Zoom</span>
+            <b>{zoom}%</b>
+          </span>
+          <input type="range" min={50} max={300} step={5} value={zoom} onChange={(e) => set({ zoom: Number(e.target.value) })} className={range} aria-label="Zoom percent" />
+        </label>
+        <label className="block">
+          <span>Move left or right</span>
+          <input type="range" min={0} max={100} value={fit.x ?? 50} onChange={(e) => set({ x: Number(e.target.value) })} className={range} aria-label="Horizontal position" />
+        </label>
+        <label className="block">
+          <span>Move up or down</span>
+          <input type="range" min={0} max={100} value={fit.y ?? 50} onChange={(e) => set({ y: Number(e.target.value) })} className={range} aria-label="Vertical position" />
+        </label>
+        {changed && (
+          <button type="button" onClick={() => onChange(undefined)} className="font-semibold text-secondary hover:underline">
+            Reset to the template’s size
+          </button>
+        )}
+      </div>
+    </details>
+  );
+}
+
+function ImageField({ label, tip, value, onChange }: { label: string; tip?: string; value: string; onChange: (v: string) => void }) {
   const [busy, setBusy] = useState(false);
   const [picking, setPicking] = useState(false);
   return (
     <div>
       {picking && <PhotoPicker onClose={() => setPicking(false)} onPick={(url) => (onChange(url), setPicking(false))} />}
-      <div>{label}</div>
+      <div className="flex items-center">
+        {label}
+        {tip && <InfoTip text={tip} label={label} />}
+      </div>
       <div className="mt-1 flex gap-2">
         <input className="block w-full rounded border px-2 py-1.5" placeholder="Paste an image URL or upload" value={value} onChange={(e) => onChange(e.target.value)} />
         <label className="shrink-0 cursor-pointer rounded border px-3 py-1.5 hover:bg-neutral-50">

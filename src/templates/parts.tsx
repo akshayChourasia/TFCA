@@ -26,8 +26,33 @@ export function Masthead({ brand, size }: { brand: BrandKit; size: "sm" | "lg" }
   );
 }
 
+/**
+ * How one image sits in its frame on this page, set from "Size & crop" in the editor.
+ * Stored next to the image field as `${key}Fit`.
+ */
+export type ImgFit = {
+  /** "fill" crops to fill the frame (default); "fit" shows the whole image. */
+  mode?: "fill" | "fit";
+  /** Percent, 100 = no zoom. */
+  zoom?: number;
+  /** Focus point in percent from the left and top. */
+  x?: number;
+  y?: number;
+  /** Frame height in mm, for frames that can be resized. */
+  h?: number;
+};
+
+export const fitOf = (d: Record<string, unknown>, key: string): ImgFit => {
+  const v = d[`${key}Fit`];
+  return v && typeof v === "object" ? (v as ImgFit) : {};
+};
+
+/** Frame height in mm: the page's own setting, kept inside the allowed range, else the template default. */
+export const frameH = (fit: ImgFit, range: { min: number; max: number; default: number }) =>
+  typeof fit.h === "number" ? Math.min(range.max, Math.max(range.min, fit.h)) : range.default;
+
 /** An image, or a labelled grey placeholder while the photo is missing. */
-export function Img({ src, label, style }: { src: string; label: string; style?: CSSProperties }) {
+export function Img({ src, label, style, fit }: { src: string; label: string; style?: CSSProperties; fit?: ImgFit }) {
   if (!src) {
     return (
       <div className="mag-placeholder" style={style} data-missing-image={label}>
@@ -35,8 +60,36 @@ export function Img({ src, label, style }: { src: string; label: string; style?:
       </div>
     );
   }
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={label} style={{ objectFit: "cover", display: "block", ...style }} />;
+  const mode = fit?.mode ?? "fill";
+  const zoom = Math.min(400, Math.max(50, fit?.zoom ?? 100));
+  const x = Math.min(100, Math.max(0, fit?.x ?? 50));
+  const y = Math.min(100, Math.max(0, fit?.y ?? 50));
+  if (!fit || (mode === "fill" && zoom === 100 && x === 50 && y === 50)) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt={label} style={{ objectFit: "cover", display: "block", ...style }} />;
+  }
+  // The frame keeps its size and clips; the picture inside is fitted, zoomed and moved.
+  return (
+    <div style={{ overflow: "hidden", position: "relative", ...style }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={label}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          maxWidth: "none",
+          display: "block",
+          objectFit: mode === "fit" ? "contain" : "cover",
+          objectPosition: `${x}% ${y}%`,
+          transform: zoom === 100 ? undefined : `scale(${zoom / 100})`,
+          transformOrigin: `${x}% ${y}%`,
+        }}
+      />
+    </div>
+  );
 }
 
 /**
